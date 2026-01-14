@@ -1,0 +1,32 @@
+{
+    "proteinmpnn_v_48_030 vs hermes_py_050": {
+        "precision": 0.5937,
+        "recall": 0.4969,
+        "F1-score": 0.4958
+    },
+    "proteinmpnn_v_48_030 vs hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
+        "precision": 0.5046,
+        "recall": 0.499,
+        "F1-score": 0.498
+    },
+    "proteinmpnn_v_48_030 vs hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "precision": 0.498,
+        "recall": 0.6801,
+        "F1-score": 0.4988
+    },
+    "hermes_py_050 vs hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
+        "precision": 0.5121,
+        "recall": 0.4976,
+        "F1-score": 0.4933
+    },
+    "hermes_py_050 vs hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "precision": 0.5111,
+        "recall": 0.4912,
+        "F1-score": 0.487
+    },
+    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0 vs hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "precision": 0.5056,
+        "recall": 0.4932,
+        "F1-score": 0.4978
+    }
+}

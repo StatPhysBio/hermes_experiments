@@ -1,0 +1,206 @@
+{
+    "myoglobin": {
+        "pearson": [
+            -0.7227779101646827,
+            1.5977896257340503e-19
+        ],
+        "spearman": [
+            -0.7300144937823184,
+            4.6006357925831094e-20
+        ],
+        "precision": 0.625,
+        "recall": 0.46875,
+        "auroc": 0.8665123456790124,
+        "accuracy": 0.7699115044247787,
+        "1/rmse": 1.251669643280329,
+        "count": 113,
+        "num_structures": 1,
+        "num_stabilizing": 32,
+        "num_destabilizing": 81,
+        "precision_at_05_with_00": 0.3333333333333333,
+        "recall_at_05_with_00": 0.6153846153846154,
+        "precision_at_05_with_025": 0.4,
+        "recall_at_05_with_025": 0.46153846153846156,
+        "precision_at_05_with_05": 0.4,
+        "recall_at_05_with_05": 0.3076923076923077,
+        "precision_at_05_with_075": 0.5,
+        "recall_at_05_with_075": 0.23076923076923078,
+        "precision_at_05_with_10": 0.6,
+        "recall_at_05_with_10": 0.23076923076923078,
+        "precision_at_05_with_15": 0.6666666666666666,
+        "recall_at_05_with_15": 0.15384615384615385
+    },
+    "p53": {
+        "pearson": [
+            -0.7361340029549039,
+            2.7683029990503186e-08
+        ],
+        "spearman": [
+            -0.7111831465815376,
+            1.3031553341946664e-07
+        ],
+        "precision": 0.5384615384615384,
+        "recall": 0.6363636363636364,
+        "auroc": 0.8211143695014663,
+        "accuracy": 0.7619047619047619,
+        "1/rmse": 0.6262808153871922,
+        "count": 42,
+        "num_structures": 1,
+        "num_stabilizing": 11,
+        "num_destabilizing": 31,
+        "precision_at_05_with_00": 0.07692307692307693,
+        "recall_at_05_with_00": 0.5,
+        "precision_at_05_with_025": 0.14285714285714285,
+        "recall_at_05_with_025": 0.5,
+        "precision_at_05_with_05": 0.3333333333333333,
+        "recall_at_05_with_05": 0.5,
+        "precision_at_05_with_075": 0.0,
+        "recall_at_05_with_075": 0.0,
+        "precision_at_05_with_10": 0.0,
+        "recall_at_05_with_10": 0.0,
+        "precision_at_05_with_15": 0.0,
+        "recall_at_05_with_15": 0.0
+    },
+    "s669": {
+        "pearson": [
+            -0.4758084595067258,
+            1.9340150624279018e-34
+        ],
+        "spearman": [
+            -0.4780095456569589,
+            8.706935283210013e-35
+        ],
+        "precision": 0.5123456790123457,
+        "recall": 0.5253164556962026,
+        "auroc": 0.7350496865018338,
+        "accuracy": 0.7372013651877133,
+        "1/rmse": 0.6324310222308854,
+        "count": 586,
+        "num_structures": 87,
+        "num_stabilizing": 158,
+        "num_destabilizing": 428,
+        "precision_at_05_with_00": 0.2654320987654321,
+        "recall_at_05_with_00": 0.5180722891566265,
+        "precision_at_05_with_025": 0.3563218390804598,
+        "recall_at_05_with_025": 0.37349397590361444,
+        "precision_at_05_with_05": 0.3902439024390244,
+        "recall_at_05_with_05": 0.1927710843373494,
+        "precision_at_05_with_075": 0.4583333333333333,
+        "recall_at_05_with_075": 0.13253012048192772,
+        "precision_at_05_with_10": 0.46153846153846156,
+        "recall_at_05_with_10": 0.07228915662650602,
+        "precision_at_05_with_15": 1.0,
+        "recall_at_05_with_15": 0.04819277108433735
+    },
+    "ssym": {
+        "pearson": [
+            -0.6599219549345171,
+            5.21786704190096e-40
+        ],
+        "spearman": [
+            -0.6617395365752303,
+            2.7041001080744327e-40
+        ],
+        "precision": 0.5961538461538461,
+        "recall": 0.7380952380952381,
+        "auroc": 0.8491005291005291,
+        "accuracy": 0.7928802588996764,
+        "1/rmse": 0.6770227805773931,
+        "count": 309,
+        "num_structures": 15,
+        "num_stabilizing": 84,
+        "num_destabilizing": 225,
+        "precision_at_05_with_00": 0.3269230769230769,
+        "recall_at_05_with_00": 0.723404255319149,
+        "precision_at_05_with_025": 0.37777777777777777,
+        "recall_at_05_with_025": 0.3617021276595745,
+        "precision_at_05_with_05": 0.43478260869565216,
+        "recall_at_05_with_05": 0.2127659574468085,
+        "precision_at_05_with_075": 0.46153846153846156,
+        "recall_at_05_with_075": 0.1276595744680851,
+        "precision_at_05_with_10": 0.5714285714285714,
+        "recall_at_05_with_10": 0.0851063829787234,
+        "precision_at_05_with_15": 0.0,
+        "recall_at_05_with_15": 0.0
+    },
+    "t2226": {
+        "pearson": [
+            -0.5888638494724105,
+            1.5782984157289438e-151
+        ],
+        "spearman": [
+            -0.606595331628179,
+            4.1383799737244083e-163
+        ],
+        "precision": 0.455026455026455,
+        "recall": 0.63003663003663,
+        "auroc": 0.8341128117913833,
+        "accuracy": 0.8101422387136673,
+        "1/rmse": 0.5161429846301346,
+        "count": 1617,
+        "num_structures": 37,
+        "num_stabilizing": 273,
+        "num_destabilizing": 1344,
+        "precision_at_05_with_00": 0.25925925925925924,
+        "recall_at_05_with_00": 0.725925925925926,
+        "precision_at_05_with_025": 0.32432432432432434,
+        "recall_at_05_with_025": 0.35555555555555557,
+        "precision_at_05_with_05": 0.45714285714285713,
+        "recall_at_05_with_05": 0.23703703703703705,
+        "precision_at_05_with_075": 0.5135135135135135,
+        "recall_at_05_with_075": 0.14074074074074075,
+        "precision_at_05_with_10": 0.4090909090909091,
+        "recall_at_05_with_10": 0.06666666666666667,
+        "precision_at_05_with_15": 0.3333333333333333,
+        "recall_at_05_with_15": 0.007407407407407408
+    },
+    "overall": {
+        "pearson": [
+            -0.577719812721942,
+            2.598742884910818e-237
+        ],
+        "spearman": [
+            -0.5892506553839455,
+            3.967422369508149e-249
+        ],
+        "precision": 0.4977973568281938,
+        "recall": 0.6075268817204301,
+        "f1_score": 0.5472154963680387,
+        "precision_at_05": 0.2701908957415565,
+        "recall_at_05": 0.6571428571428571,
+        "auroc": 0.812996357987869,
+        "accuracy": 0.7896512935883014,
+        "1/rmse": 0.5638674894023541,
+        "count": 2667,
+        "num_structures": 125,
+        "num_stabilizing": 558,
+        "num_destabilizing": 2109,
+        "precision_at_05_with_00": 0.2701908957415565,
+        "recall_at_05_with_00": 0.6571428571428571,
+        "precision_at_05_with_025": 0.34105960264900664,
+        "recall_at_05_with_025": 0.3678571428571429,
+        "precision_at_05_with_05": 0.42857142857142855,
+        "recall_at_05_with_05": 0.225,
+        "precision_at_05_with_075": 0.48148148148148145,
+        "recall_at_05_with_075": 0.1392857142857143,
+        "precision_at_05_with_10": 0.46808510638297873,
+        "recall_at_05_with_10": 0.07857142857142857,
+        "precision_at_05_with_15": 0.7,
+        "recall_at_05_with_15": 0.025
+    },
+    "per-structure": {
+        "pearson": [
+            -0.5284400326073848,
+            0.26064299566708016,
+            5.410360572017192e-282
+        ],
+        "spearman": [
+            -0.522463810613804,
+            0.2427587464518268,
+            9.359222695722468e-245
+        ],
+        "auroc": 0.8475377216122124,
+        "count": 2417,
+        "num_structures": 41
+    }
+}

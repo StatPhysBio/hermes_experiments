@@ -1,0 +1,128 @@
+{
+    "surface": {
+        "pearson": [
+            -0.6785798485723489,
+            0.0
+        ],
+        "spearman": [
+            -0.5994586052618015,
+            0.0
+        ],
+        "precision": 0.6332210998877665,
+        "recall": 0.4237644584647739,
+        "auroc": 0.7692870944716974,
+        "accuracy": 0.7153561950356455,
+        "count": 19217,
+        "num_structures": 28,
+        "num_stabilizing": 6657,
+        "num_destabilizing": 12560
+    },
+    "in-between": {
+        "pearson": [
+            -0.6105904145265507,
+            0.0
+        ],
+        "spearman": [
+            -0.5893457739870913,
+            0.0
+        ],
+        "precision": 0.5009596928982726,
+        "recall": 0.4110236220472441,
+        "auroc": 0.8223335352311731,
+        "accuracy": 0.8601984564498346,
+        "count": 4535,
+        "num_structures": 28,
+        "num_stabilizing": 635,
+        "num_destabilizing": 3900
+    },
+    "core": {
+        "pearson": [
+            -0.638216913102262,
+            0.0
+        ],
+        "spearman": [
+            -0.6542050790674723,
+            0.0
+        ],
+        "precision": 0.42962962962962964,
+        "recall": 0.21481481481481482,
+        "auroc": 0.8455216421240516,
+        "accuracy": 0.9346153846153846,
+        "count": 4420,
+        "num_structures": 28,
+        "num_stabilizing": 270,
+        "num_destabilizing": 4150
+    },
+    "alpha-helix": {
+        "pearson": [
+            -0.7772854747708671,
+            0.0
+        ],
+        "spearman": [
+            -0.7246360966356475,
+            0.0
+        ],
+        "precision": 0.6494791666666667,
+        "recall": 0.40421393841166936,
+        "auroc": 0.8211014046106646,
+        "accuracy": 0.7653271028037383,
+        "count": 10700,
+        "num_structures": 28,
+        "num_stabilizing": 3085,
+        "num_destabilizing": 7615
+    },
+    "beta-sheet": {
+        "pearson": [
+            -0.7806322419914736,
+            0.0
+        ],
+        "spearman": [
+            -0.7779399015974212,
+            0.0
+        ],
+        "precision": 0.6360182370820668,
+        "recall": 0.4917743830787309,
+        "auroc": 0.858612750987992,
+        "accuracy": 0.818034118602762,
+        "count": 7386,
+        "num_structures": 23,
+        "num_stabilizing": 1702,
+        "num_destabilizing": 5684
+    },
+    "loop": {
+        "pearson": [
+            -0.6205610490909567,
+            0.0
+        ],
+        "spearman": [
+            -0.5968214587045788,
+            0.0
+        ],
+        "precision": 0.5632,
+        "recall": 0.38054054054054054,
+        "auroc": 0.7693398938536402,
+        "accuracy": 0.7483640690065437,
+        "count": 10086,
+        "num_structures": 28,
+        "num_stabilizing": 2775,
+        "num_destabilizing": 7311
+    },
+    "overall": {
+        "pearson": [
+            -0.7474058022673393,
+            0.0
+        ],
+        "spearman": [
+            -0.7031928993092718,
+            0.0
+        ],
+        "precision": 0.614361181764821,
+        "recall": 0.4152340650621529,
+        "auroc": 0.8145877854504012,
+        "accuracy": 0.7730725543092433,
+        "count": 28172,
+        "num_structures": 28,
+        "num_stabilizing": 7562,
+        "num_destabilizing": 20610
+    }
+}

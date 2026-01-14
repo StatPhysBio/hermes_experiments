@@ -1,0 +1,6 @@
+model	p_value_corrected_max_mt_rank_3	p_value_corrected_max_mt_rank_6	p_value_corrected_max_mt_rank_20
+B62 rank	1.0	0.4908589980937055	nan
+rosetta	0.02404232694356412	0.13027469335180397	0.546875
+proteinmpnn_v_48_030	0.02404232694356412	0.028189191377340772	0.546875
+hermes_py_050_ft_casp12_perc0p5_relaxed_pred	0.02404232694356412	0.028189191377340772	0.546875
+hermes_py_050_ft_mega_thermompnn_ddg_st	1.0	0.37286093959154853	0.6875

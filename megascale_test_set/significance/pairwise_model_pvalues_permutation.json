@@ -1,0 +1,107 @@
+{
+    "hermes_py_050 vs hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050 vs hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050 vs proteinmpnn_v_48_030": {
+        "precision": 0.502,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050 vs hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050 vs hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050 vs thermompnn": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0 vs hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "precision": 0.106,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0 vs proteinmpnn_v_48_030": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0 vs hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0 vs hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0 vs thermompnn": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred vs proteinmpnn_v_48_030": {
+        "precision": 0.0,
+        "recall": 0.661,
+        "F1-score": 0.024
+    },
+    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred vs hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred vs hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred vs thermompnn": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "proteinmpnn_v_48_030 vs hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "proteinmpnn_v_48_030 vs hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "proteinmpnn_v_48_030 vs thermompnn": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st vs hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st vs thermompnn": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    },
+    "hermes_py_050_ft_mega_thermompnn_ddg_st vs thermompnn": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1-score": 0.0
+    }
+}
