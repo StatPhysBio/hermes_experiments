@@ -1,0 +1,114 @@
+{
+    "blosum62": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            1.0
+        ],
+        "steric": [
+            false,
+            1.0
+        ]
+    },
+    "proteinmpnn_v_48_030": {
+        "electronic": [
+            false,
+            NaN
+        ],
+        "hydrophobic": [
+            true,
+            2.7675307717655582e-06
+        ],
+        "steric": [
+            false,
+            0.7459808989619057
+        ]
+    },
+    "hermes_py_050": {
+        "electronic": [
+            false,
+            0.11559347542692466
+        ],
+        "hydrophobic": [
+            true,
+            1.7550012399129653e-07
+        ],
+        "steric": [
+            false,
+            0.897240869700431
+        ]
+    },
+    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "electronic": [
+            false,
+            0.1261547483053926
+        ],
+        "hydrophobic": [
+            true,
+            0.00011407055056065067
+        ],
+        "steric": [
+            false,
+            0.11559347542692466
+        ]
+    },
+    "neg_ddg": {
+        "electronic": [
+            false,
+            0.8922106921435801
+        ],
+        "hydrophobic": [
+            false,
+            0.45877955285228045
+        ],
+        "steric": [
+            false,
+            0.16481968990397108
+        ]
+    },
+    "thermompnn": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            true,
+            0.012860886281696023
+        ],
+        "steric": [
+            true,
+            8.806330692207662e-06
+        ]
+    },
+    "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            0.7459808989619057
+        ],
+        "steric": [
+            false,
+            0.8922106921435801
+        ]
+    },
+    "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "electronic": [
+            false,
+            0.09278141531144656
+        ],
+        "hydrophobic": [
+            false,
+            0.1311595679937538
+        ],
+        "steric": [
+            true,
+            0.002878528294290883
+        ]
+    }
+}

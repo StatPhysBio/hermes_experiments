@@ -2,9 +2,9 @@
 
 proteinmpnn_dir=/gscratch/spe/gvisan01/ProteinMPNN-copy/mutation_effect_prediction/
 
-base_dir='/gscratch/spe/gvisan01/hermes/experiments/megascale/'
+base_dir='/gscratch/stf/gvisan01/hermes_inference/hermes_experiments/megascale_test_set/'
 
-model_version_list='v_48_030' #  v_48_020 v_48_002'
+model_version_list='v_48_030 v_48_002' #  v_48_020 v_48_002'
 
 for model_version in $model_version_list
     do
@@ -21,12 +21,19 @@ for model_version in $model_version_list
     #                 --mutant_column variant \
     #                 --mutant_chain_column chainid
 
-    python -u correlations.py \
-                        --model_version proteinmpnn_$model_version \
-                        --normalize_by_average_prediction 1
+    # python -u correlations.py \
+    #                     --model_version proteinmpnn_$model_version \
+    #                     --normalize_by_average_prediction 0
     
     # python -u correlations_stratified.py \
-    #                     --model_version proteinmpnn_$model_version \
+    #                     --model_version proteinmpnn_$model_version
+
+    python -u correlations_stratified_by_similarity_to_training.py \
+                        --model_version proteinmpnn_$model_version
+
+    python -u correlations_stratified_by_similarity_to_training__bootstraps.py \
+                --model_version proteinmpnn_$model_version \
+                --n_bootstraps 1000
 
 done
 

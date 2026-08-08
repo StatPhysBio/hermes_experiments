@@ -218,7 +218,7 @@ def get_model_df(model, matrix_type=None, loc=None):
         set_diagonal_to_zero = True # since from the data it's nan as there aren't any examples
     else:
         matrix_df = pd.read_csv(f'./{matrix_type}/{loc}/matrices/{model}.csv', index_col=0)
-        set_diagonal_to_zero = False
+        set_diagonal_to_zero = True
 
     return reorder_matrix(matrix_df, set_diagonal_to_zero=set_diagonal_to_zero)
 
@@ -233,7 +233,7 @@ def reorder_matrix(df_matrix, aminoacids: str = AMINOACIDS, set_diagonal_to_zero
     return df_matrix
 
 
-def robust_spearmanr(df_matrix1, df_matrix2, return_points=False, exclude_diagonal=False):
+def robust_spearmanr(df_matrix1, df_matrix2, return_points=False, exclude_diagonal=True):
 
     matrix1 = df_matrix1.values.copy()
     matrix2 = df_matrix2.values.copy()
@@ -306,6 +306,14 @@ def get_cmap(cmap):
         cmap = plt.get_cmap(cmap)
     return cmap
 
+def mark_nan_entries(ax, matrix, color='black', fontsize=8):
+    """Draw a small 'x' on off-diagonal NaN cells of a heatmap so they are visually distinct from zero-valued cells (both render white). The diagonal is skipped since those values should be zero anyway."""
+    nan_rows, nan_cols = np.where(np.isnan(np.asarray(matrix, dtype=float)))
+    for i, j in zip(nan_rows, nan_cols):
+        if i == j:
+            continue
+        ax.text(j, i, 'x', ha='center', va='center', color=color, fontsize=fontsize)
+
 def spearman_heatmap(df_heatmap, models_to_consider, outpath, title, fontsize, figsize):
 
     import seaborn as sns
@@ -313,11 +321,11 @@ def spearman_heatmap(df_heatmap, models_to_consider, outpath, title, fontsize, f
     # only keep columns and index in models_to_consider
     df_heatmap = df_heatmap.loc[models_to_consider, models_to_consider]
 
-    ticklabels = [MODEL_TO_PRETTY_NAME[model] for model in df_heatmap.columns]
+    ticklabels = [MODEL_TO_PRETTY_NAME[model].replace('\n', '') for model in df_heatmap.columns]
 
     # exclude the upper triangle
     for i in range(df_heatmap.shape[0]):
-        for j in range(i+1, df_heatmap.shape[1]):
+        for j in range(i+2, df_heatmap.shape[1]):
             df_heatmap.iloc[i, j] = np.nan
 
     # make heatmap of this matrix, set the cmap range between 0 and 1, put title on colorbar, set fontsize of numbers in heatmap
@@ -531,6 +539,7 @@ if __name__ == '__main__':
                     cmap = shifted_color_map(matplotlib.colormaps['RdBu_r'], midpoint=midpoint_shift)
 
                 im = ax.imshow(matrix, cmap=get_cmap(cmap), vmin=vmin, vmax=vmax)
+                mark_nan_entries(ax, matrix)
                 pos = ax.get_position()
                 # Create colorbar axis very close to the heatmap (adjust the offset here)
                 cax = fig.add_axes([
@@ -543,6 +552,7 @@ if __name__ == '__main__':
 
                 # Each heatmap spans two columns (data + colorbar)
                 im = ax.imshow(matrix, cmap=get_cmap(cmap), vmin=vmin, vmax=vmax)
+                mark_nan_entries(ax, matrix)
                 pos = ax.get_position()
                 # Create colorbar axis very close to the heatmap (adjust the offset here)
                 cax = fig.add_axes([
@@ -621,6 +631,7 @@ if __name__ == '__main__':
                     cmap = shifted_color_map(matplotlib.colormaps['RdBu_r'], midpoint=midpoint_shift)
 
                 im = ax.imshow(matrix, cmap=get_cmap(cmap), vmin=vmin, vmax=vmax)
+                mark_nan_entries(ax, matrix)
                 pos = ax.get_position()
                 # Create colorbar axis very close to the heatmap (adjust the offset here)
                 cax = fig.add_axes([
@@ -664,6 +675,26 @@ if __name__ == '__main__':
         models_1 = ['neg_ddg', 'proteinmpnn_v_48_030', 'hermes_py_050', 'hermes_py_050_ft_casp12_perc0p5_relaxed_pred']
         models_2 = ['neg_ddg', 'thermompnn', 'hermes_py_050_untrained_ft_mega_thermompnn_ddg_st', 'hermes_py_050_ft_mega_thermompnn_ddg_st']
 
+        ## precompute surface-vs-core summaries for every model that will be plotted, so we
+        ## can (a) reuse them and (b) put the magnitude metric on a scale shared across models.
+        ##  - spearman:  rank/pattern similarity (scale-invariant)
+        ##  - nrmsd:     normalized magnitude divergence = RMS(core - surface) / RMS(pooled entries).
+        ##               self-normalizing per model (the model's global scale cancels), so it is
+        ##               comparable across models with different output scales.
+        ## diagonal is excluded throughout, consistent with the plotted heatmaps (diagonal forced to 0).
+        model_to_surfcore_corr = {}
+        model_to_surfcore_nrmsd = {}
+        for _model in list(dict.fromkeys(models_1 + models_2)):
+            _surf_df = matrix_type_to_loc_to_model_to_df[matrix_type]['surface'][_model]
+            _core_df = matrix_type_to_loc_to_model_to_df[matrix_type]['core'][_model]
+            (_spear_res, (_surf_flat, _core_flat)) = robust_spearmanr(
+                _surf_df, _core_df, return_points=True, exclude_diagonal=True)
+            model_to_surfcore_corr[_model] = _spear_res[0]
+            _pooled_rms = np.sqrt(np.mean(np.concatenate([_surf_flat, _core_flat]) ** 2))
+            model_to_surfcore_nrmsd[_model] = np.sqrt(np.mean((_core_flat - _surf_flat) ** 2)) / _pooled_rms
+        ## shared color scale for the magnitude metric across both figure parts
+        nrmsd_vmax = max(model_to_surfcore_nrmsd.values())
+
         for part_str, curr_models in zip(['part_1', 'part_2'], [models_1, models_2]):
 
             fig, axs = plt.subplots(figsize=(4*3.1, 4*4), ncols=3, nrows=4)
@@ -699,6 +730,7 @@ if __name__ == '__main__':
                         matrix[i, i] = 0.0
 
                     im = ax.imshow(matrix, cmap=get_cmap(cmap), vmin=vmin, vmax=vmax)
+                    mark_nan_entries(ax, matrix)
 
                     ax.set_title(MODEL_TO_PRETTY_NAME[model], fontsize=13)
 
@@ -724,11 +756,73 @@ if __name__ == '__main__':
                             pos.height
                         ])
                         fig.colorbar(im, cax=cax)
-                    
+
+                        ## spearman correlation between this model's surface and core matrices
+                        ## (diagonal excluded since it is forced to 0 in the plotted heatmaps)
+                        corr, _ = robust_spearmanr(
+                            matrix_type_to_loc_to_model_to_df[matrix_type]['surface'][model],
+                            matrix_type_to_loc_to_model_to_df[matrix_type]['core'][model],
+                            exclude_diagonal=True,
+                        )
+
+                        ## draw a square to the right of the colorbar, colored proportionally
+                        ## to the spearman value, with the value written in the middle
+                        sq_norm = mcolors.Normalize(vmin=-1.0, vmax=1.0)
+                        sq_color = matplotlib.colormaps['RdBu_r'](sq_norm(corr))
+                        sq_side = pos.height * 0.40
+                        sq_ax = fig.add_axes([
+                            pos.x1 + 0.080,                       # to the right of the colorbar
+                            pos.y0 + (pos.height - sq_side) / 2,  # vertically centered on the row
+                            sq_side,
+                            sq_side,
+                        ])
+                        sq_ax.set_xticks([])
+                        sq_ax.set_yticks([])
+                        for spine in sq_ax.spines.values():
+                            spine.set_edgecolor('black')
+                            spine.set_linewidth(0.8)
+                        sq_ax.set_facecolor(sq_color)
+                        ## text color for contrast against the square's fill
+                        text_color = 'white' if abs(corr) > 0.5 else 'black'
+                        sq_ax.text(0.5, 0.5, f'{corr:.2f}', ha='center', va='center',
+                                   fontsize=13, fontweight='bold', color=text_color,
+                                   transform=sq_ax.transAxes)
+
+                        ## second square: normalized magnitude divergence (NRMSD) between the
+                        ## surface and core matrices = RMS(core - surface) / RMS(pooled entries).
+                        ## self-normalizing per model, colored on a scale shared across models.
+                        nrmsd = model_to_surfcore_nrmsd[model]
+                        nrmsd_color = matplotlib.colormaps['Purples'](mcolors.Normalize(0.0, nrmsd_vmax)(nrmsd))
+                        sq_gap = 0.065
+                        nrmsd_ax = fig.add_axes([
+                            pos.x1 + 0.080 + sq_side + sq_gap,    # to the right of the spearman square
+                            pos.y0 + (pos.height - sq_side) / 2,  # vertically centered on the row
+                            sq_side,
+                            sq_side,
+                        ])
+                        nrmsd_ax.set_xticks([])
+                        nrmsd_ax.set_yticks([])
+                        for spine in nrmsd_ax.spines.values():
+                            spine.set_edgecolor('black')
+                            spine.set_linewidth(0.8)
+                        nrmsd_ax.set_facecolor(nrmsd_color)
+                        nrmsd_text_color = 'white' if nrmsd > 0.5 * nrmsd_vmax else 'black'
+                        nrmsd_ax.text(0.5, 0.5, f'{nrmsd:.2f}', ha='center', va='center',
+                                      fontsize=13, fontweight='bold', color=nrmsd_text_color,
+                                      transform=nrmsd_ax.transAxes)
+
                     ## add 'all' 'surface' 'core' text above first heatmap, in the center
                     if row == 0:
                         pos = ax.get_position()
                         fig.text((pos.x0 + pos.x1) / 2, pos.y1 + 0.035, loc, fontsize=21, ha='center', va='center')
+                        ## label the column of surface-vs-core spearman squares
+                        if col == 2:
+                            sq_side = pos.height * 0.40
+                            sq_gap = 0.065
+                            fig.text(pos.x1 + 0.080 + sq_side / 2, pos.y1 + 0.035,
+                                     r'$\rho$(surf, core)', fontsize=14, ha='center', va='center')
+                            fig.text(pos.x1 + 0.080 + sq_side + sq_gap + sq_side / 2, pos.y1 + 0.035,
+                                     'NRMSD(surf, core)', fontsize=14, ha='center', va='center')
             
             # left = 0.08
             # right = 0.95

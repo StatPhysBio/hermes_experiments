@@ -1,0 +1,114 @@
+{
+    "blosum62": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            1.0
+        ],
+        "steric": [
+            false,
+            1.0
+        ]
+    },
+    "proteinmpnn_v_48_030": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            1.0
+        ],
+        "steric": [
+            false,
+            0.39641829908195925
+        ]
+    },
+    "hermes_py_050": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            0.6470561566333197
+        ],
+        "steric": [
+            false,
+            1.0
+        ]
+    },
+    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            0.7689385260213508
+        ],
+        "steric": [
+            false,
+            1.0
+        ]
+    },
+    "neg_ddg": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            0.23164858795652551
+        ],
+        "steric": [
+            false,
+            1.0
+        ]
+    },
+    "thermompnn": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            0.17010909797321058
+        ],
+        "steric": [
+            false,
+            1.0
+        ]
+    },
+    "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            true,
+            0.011299934468227836
+        ],
+        "steric": [
+            true,
+            1.754936874075521e-05
+        ]
+    },
+    "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+        "electronic": [
+            false,
+            1.0
+        ],
+        "hydrophobic": [
+            false,
+            0.6470561566333197
+        ],
+        "steric": [
+            false,
+            0.35458056626981044
+        ]
+    }
+}

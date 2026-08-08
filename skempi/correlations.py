@@ -44,6 +44,11 @@ if __name__ == '__main__':
 
         df_full = pd.read_csv(os.path.join(this_file_dir, 'results', model_version, f'{system_name_in_csv_file}-{model_version_in_filename}-use_mt_structure={use_mt_structure}.csv'))
 
+        ## add mutation location column by crossing with the original csv file that has the mutation location information
+        df_orig = pd.read_csv('skempi_v2_cleaned_NO_1KBH.csv')
+        df_orig = df_orig.loc[:, ['#Pdb', 'Mutation(s)_cleaned', 'iMutation_Location(s)']]
+        df_full = df_full.merge(df_orig, on=['#Pdb', 'Mutation(s)_cleaned'], how='left')
+
         # # filter out nans and infs
         df_full = df_full.loc[np.isfinite(df_full[prediction_column].values)].reset_index(drop=True)
 
@@ -93,6 +98,8 @@ if __name__ == '__main__':
                     
                     if group_df.shape[0] >= min_num_of_mutants_for_groups:
                         targets, predictions = group_df[target_column].values, group_df[prediction_column].values
+                        if targets.shape[0] < 2:
+                            continue
                         pr_, pr_pval_ = pearsonr(targets, predictions)
                         sr_, sr_pval_ = spearmanr(targets, predictions)
                         targets_binary = [1 if t < 0 else 0 for t in targets]
@@ -115,6 +122,8 @@ if __name__ == '__main__':
                 return np.mean(pr), np.std(pr), combine_pvalues(pr_pval, method='fisher')[1], np.mean(sr), np.std(sr), np.nanmean(precision), np.nanmean(recall), np.nanmean(f1), np.nanmean(auroc), np.nanmean(accuracy), combine_pvalues(sr_pval, method='fisher')[1], np.sum(num), len(num)
             else:
                 targets, predictions = df[target_column].values, df[prediction_column].values
+                if targets.shape[0] < 2:
+                    return np.nan, np.nan, np.nan, np.nan, np.nan, np.nan, np.nan, np.nan, np.nan, targets.shape[0], len(df.groupby(pdb_column))
                 pr, pr_pval = pearsonr(targets, predictions)
                 sr, sr_pval = spearmanr(targets, predictions)
                 targets_binary = np.array([1 if t < 0 else 0 for t in targets])
@@ -133,6 +142,28 @@ if __name__ == '__main__':
 
         pr, pr_std, pr_pval, sr, sr_std, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_full, do_group_structures=True)
         correlations_dict['Per-Structure'][num_mut_mode] = {'Pr': float(pr), 'Pr_std': float(pr_std), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_std': float(sr_std), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(auroc), 'accuracy': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+        ## get metrics for different mutation locations, only do it for single point mutations to be robust
+        if num_mut_mode == 'single_point_mutations':
+            mutation_locations = set()
+            for mutation_location in df_full['iMutation_Location(s)'].values:
+                mutation_locations.add(mutation_location)
+                
+            for mutation_location in mutation_locations:
+                df_subset = df_full.loc[df_full['iMutation_Location(s)'] == mutation_location].reset_index(drop=True)
+                pr, pr_pval, sr, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_subset)
+                correlations_dict['Overall'][f'{num_mut_mode}-mutation_location={mutation_location}'] = {'Pr': float(pr), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(auroc), 'accuracy': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+                pr, pr_std, pr_pval, sr, sr_std, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_subset, do_group_structures=True)
+                correlations_dict['Per-Structure'][f'{num_mut_mode}-mutation_location={mutation_location}'] = {'Pr': float(pr), 'Pr_std': float(pr_std), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_std': float(sr_std), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+            df_non_core = df_full.loc[df_full['iMutation_Location(s)'] != 'COR'].reset_index(drop=True)
+            pr, pr_pval, sr, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_non_core)
+            correlations_dict['Overall'][f'{num_mut_mode}-mutation_location=non-COR'] = {'Pr': float(pr), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(auroc), 'accuracy': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+            pr, pr_std, pr_pval, sr, sr_std, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_non_core, do_group_structures=True)
+            correlations_dict['Per-Structure'][f'{num_mut_mode}-mutation_location=non-COR'] = {'Pr': float(pr), 'Pr_std': float(pr_std), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_std': float(sr_std), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
 
     with open(os.path.join(this_file_dir, 'results', model_version, f'{system_name_in_csv_file}-{model_version_in_filename}-use_mt_structure={use_mt_structure}-correlations.json'), 'w') as f:
         json.dump(correlations_dict, f, indent=4)

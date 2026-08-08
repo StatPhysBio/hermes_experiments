@@ -1,0 +1,11 @@
+label,mutation,chain,pdb,type
+M104,A159L,B,5l1x,positive
+M104,V203I,B,5l1x,positive
+M104,L130D,B,5l1x,positive
+M104,V430Q,B,5l1x,positive
+M104,V449D,B,5l1x,positive
+MPV-2cREKR,D209E,B,5l1x,positive
+MPV-2cREKR,V231I,B,5l1x,positive
+MPV-2cREKR,E453P,B,5l1x,positive
+Uncleaved Prefusion-Closed,E80D,A,5l1x,positive
+Uncleaved Prefusion-Closed,V155P,B,5l1x,positive

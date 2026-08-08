@@ -1,0 +1,61 @@
+\begin{table}[t]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{c c c | c c c}
+            \toprule
+            \makecell{antigen\\PDB id} &
+            \makecell{stabilized\\name} &
+            \makecell{mutation} &
+            \makecell{mutation\\type} &
+            \makecell{is synergistic} &
+            \makecell{notes} \\
+
+                \midrule
+            \multirow{7}{*}{\makecell{RSV-F\\4JHW}} & \multirow{2}{*}{Cav1 \citep{mclellan_structure-based_2013}} & S190F & cavity-filling & False & nan  \\
+             &  & V207L & cavity-filling & False & nan  \\
+            \cmidrule(lr){2-6}
+             & \multirow{1}{*}{Uncl. \citep{lee_rational_2024}} & S215P & proline & False & nan  \\
+            \cmidrule(lr){2-6}
+             & \multirow{4}{*}{TriC \citep{mclellan_structure-based_2013}} & D486H & electrostatic & True & nan  \\
+             &  & E487Q & electrostatic & True & nan  \\
+             &  & F488W & cavity-filling & True & nan  \\
+             &  & D489H & electrostatic & True & nan  \\
+            \midrule
+            \multirow{3}{*}{\makecell{HA\\7VDF}} & \multirow{3}{*}{Universal-HA \citep{milder_universal_2022}} & H355W & cavity-filling & False & nan  \\
+             &  & K380I & cavity-filling & False & nan  \\
+             &  & E432I & cavity-filling & False & nan  \\
+            \midrule
+            \multirow{11}{*}{\makecell{hMPV-F\\5WB0}} & \multirow{5}{*}{M104 \citep{gonzalez_general_2024}} & L130D & electrostatic & False & nan  \\
+             &  & A159L & cavity-filling & False & nan  \\
+             &  & V203I & cavity-filling & False & nan  \\
+             &  & V430Q & electrostatic & False & nan  \\
+             &  & V449D & electrostatic & False & nan  \\
+            \cmidrule(lr){2-6}
+             & \multirow{4}{*}{MPV-2cREKR \citep{bakkers_efficacious_2024}} & V112R & electrostatic & False & nan  \\
+             &  & D209E & nan & False & same charge, slightly different size: unclear  \\
+             &  & V231I & cavity-filling & False & nan  \\
+             &  & E453P & proline & False & nan  \\
+            \cmidrule(lr){2-6}
+             & \multirow{2}{*}{Uncl. \citep{lee_rational_2024}} & E80D & nan & False & same charge, slightly different size: unclear  \\
+             &  & V155P & proline & False & nan  \\
+            \midrule
+            \multirow{8}{*}{\makecell{DENV-E\\1OAN}} & \multirow{8}{*}{SC12 \citep{phan_conserved_2022}} & S29K & electrostatic & False & nan  \\
+             &  & T33V & cavity-filling & False & nan  \\
+             &  & A35M & cavity-filling & False & nan  \\
+             &  & G106D & electrostatic & False & nan  \\
+             &  & A259W & cavity-filling & True & nan  \\
+             &  & T262R & electrostatic & True & nan  \\
+             &  & F279W & cavity-filling & False & nan  \\
+             &  & T280P & proline & False & nan  \\
+            \midrule
+            \multirow{4}{*}{\makecell{SARS-Cov-2\\6VSB}} & \multirow{4}{*}{hexapro \citep{hsieh_structure-based_2020}} & F817P & proline & False & nan  \\
+             &  & A892P & proline & False & nan  \\
+             &  & A899P & proline & False & nan  \\
+             &  & A942P & proline & False & nan  \\
+
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Your descriptive caption here.}
+    \label{tab:example}
+\end{table}

@@ -9,16 +9,16 @@ import seaborn as sns
 
 
 MODEL_TO_PRETTY_NAME = {
-    'thermompnn': 'ThermoMPNN (+ Megascale)',
+    'thermompnn': 'ThermoMPNN\n(+ Megascale)',
 
     'proteinmpnn_v_48_030': 'ProteinMPNN 0.30',
 
     'hermes_py_050': 'HERMES'+r'-$\mathit{fixed}$ 0.50',
     'hermes_py_050_ft_casp12_perc0p5_relaxed_pred': 'HERMES'+r'-$\mathit{amortized}$ 0.50',
-    'hermes_py_050_ft_cdna117k_ddg_st': 'HERMES'+r'-$\mathit{fixed}$ 0.50'+' + cDNA117k',
-    'hermes_py_050_ft_mega_thermompnn_ddg_st': 'HERMES'+r'-$\mathit{fixed}$ 0.50'+' + Megascale',
+    'hermes_py_050_ft_cdna117k_ddg_st': 'HERMES'+r'-$\mathit{fixed}$ 0.50'+'\n+ cDNA117k',
+    'hermes_py_050_ft_mega_thermompnn_ddg_st': 'HERMES'+r'-$\mathit{fixed}$ 0.50'+'\n+ Megascale',
 
-    'rosetta': r'Rosetta$^\dagger$',
+    'rosetta': r'Rosetta',
 
     'B62 rank': 'BLOSUM62',
 }
@@ -77,7 +77,7 @@ def plot_p_values_multiple(
     fig, axes = plt.subplots(
         1,
         n_plots,
-        figsize=(2.55 * n_plots + 1.2, len(models) * 0.8),
+        figsize=(1.90 * n_plots + 1.2, len(models) * 0.9),
         sharey=True
     )
 
@@ -111,19 +111,19 @@ def plot_p_values_multiple(
             cmap=cmap,
             norm=norm,
             cbar=False,
-            annot_kws={"size": 15},
+            annot_kws={"size": 13},
         )
 
-        ax.tick_params(axis="x", rotation=60, labelsize=16)
-        ax.tick_params(axis="y", rotation=0, labelsize=16)
+        ax.tick_params(axis="x", rotation=60, labelsize=15)
+        ax.tick_params(axis="y", rotation=0, labelsize=15)
 
         if title is not None:
-            ax.set_title(title, fontsize=18)
+            ax.set_title(title, fontsize=16)
 
     fig.suptitle(
         suptitle,
         fontsize=23,
-        y=1.02,
+        y=1.00,
         x=0.60
     )
 
@@ -138,6 +138,10 @@ if __name__ == "__main__":
 
     plot_p_values_multiple([
         pd.read_csv('antigen_table_pvalues_against_random.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_random_rosetta_found.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_random_remaining.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_random_has_struc_neigh.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_random_no_struc_neigh.tsv', sep='\t'),
         pd.read_csv('antigen_table_pvalues_against_random_for_subset_cavity-filling.tsv', sep='\t'),
         pd.read_csv('antigen_table_pvalues_against_random_for_subset_electrostatic.tsv', sep='\t'),
         pd.read_csv('antigen_table_pvalues_against_random_for_subset_proline.tsv', sep='\t'),
@@ -145,6 +149,10 @@ if __name__ == "__main__":
     ],
     titles=[
         'All',
+        'Found by\nRosetta',
+        'Not\nFound by\nRosetta',
+        'With\nNeighbors',
+        'Without\nNeighbors',
         'Cavity-Filling',
         'Electrostatic',
         'Proline',
@@ -155,6 +163,10 @@ if __name__ == "__main__":
 
     plot_p_values_multiple([
         pd.read_csv('antigen_table_pvalues_against_blosum62.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_blosum62_rosetta_found.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_blosum62_remaining.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_blosum62_has_struc_neigh.tsv', sep='\t'),
+        pd.read_csv('antigen_table_pvalues_against_blosum62_no_struc_neigh.tsv', sep='\t'),
         pd.read_csv('antigen_table_pvalues_against_blosum62_for_subset_cavity-filling.tsv', sep='\t'),
         pd.read_csv('antigen_table_pvalues_against_blosum62_for_subset_electrostatic.tsv', sep='\t'),
         pd.read_csv('antigen_table_pvalues_against_blosum62_for_subset_proline.tsv', sep='\t'),
@@ -162,6 +174,10 @@ if __name__ == "__main__":
     ],
     titles=[
         'All',
+        'Found by\nRosetta',
+        'Not\nFound by\nRosetta',
+        'With\nNeighbors',
+        'Without\nNeighbors',
         'Cavity-Filling',
         'Electrostatic',
         'Proline',

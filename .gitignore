@@ -1,0 +1,15 @@
+*.pdf
+*.png
+*.log
+*.out
+*.err
+*.npz
+__pycache__/
+
+
+# raw per-prediction dumps — regenerable, ~20GB
+results_ensemble_ablation/
+results_single_models/
+results_relaxed_nrep1_ens1_nowt_side12_bb0/
+T2837/proline_analysis/*.csv
+antigens/hermes_amortized_suggestions/*/rosetta_scores_dict__*.json

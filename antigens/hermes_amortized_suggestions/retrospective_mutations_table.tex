@@ -1,0 +1,31 @@
+\begin{table}[ht]
+\centering
+\begin{tabular}{llcccc}
+\toprule
+& & \multicolumn{2}{c}{ProteinMPNN} & \multicolumn{2}{c}{HERMES-\textit{amortized}} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Antigen & Mutation & stabilize\_prefusion & stab\_pre\_destab\_post & stabilize\_prefusion & stab\_pre\_destab\_post \\
+\midrule
+\multirow{7}{*}{\centering rsv\_f}
+ & S190F & -- & -- & -- & 53 \\
+ & V207L & -- & -- & -- & -- \\
+ & D486H & -- & -- & -- & -- \\
+ & E487Q & -- & -- & -- & -- \\
+ & F488W & -- & -- & -- & -- \\
+ & D489H & -- & -- & -- & -- \\
+ & S215P & -- & -- & -- & 30 \\
+\midrule
+\multirow{8}{*}{\centering denv\_e}
+ & A259W & -- & -- & -- & -- \\
+ & T262R & -- & -- & -- & -- \\
+ & S29K  & 28 & -- & -- & -- \\
+ & T33V  & 5  & -- & 1  & -- \\
+ & A35M  & -- & 20 & -- & -- \\
+ & G106D & -- & 14 & -- & -- \\
+ & T280P & -- & -- & -- & -- \\
+ & F279W & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Ranks of retrospective stabilizing mutations across models and modes (-- denotes not ranked / NaN).}
+\label{tab:retrospective_mutations}
+\end{table}

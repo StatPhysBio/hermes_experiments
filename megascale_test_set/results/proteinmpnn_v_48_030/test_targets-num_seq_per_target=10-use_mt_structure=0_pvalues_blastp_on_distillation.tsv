@@ -1,0 +1,8 @@
+tier_A	tier_B	metric	raw_p	adj_p_Holm	significant
+remote homolog (<40%)	medium homolog (40-80%)	pearsonr	0.3420	1.0000	False
+remote homolog (<40%)	medium homolog (40-80%)	spearmanr	0.0388	0.2328	False
+remote homolog (<40%)	medium homolog (40-80%)	accuracy	0.5758	1.0000	False
+remote homolog (<40%)	medium homolog (40-80%)	auroc	0.9290	1.0000	False
+remote homolog (<40%)	medium homolog (40-80%)	precision	0.2314	0.9256	False
+remote homolog (<40%)	medium homolog (40-80%)	recall	0.0768	0.3840	False
+remote homolog (<40%)	medium homolog (40-80%)	f1-score	0.0020	0.0140	True

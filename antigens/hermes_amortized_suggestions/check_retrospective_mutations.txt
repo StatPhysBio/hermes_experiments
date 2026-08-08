@@ -1,0 +1,76 @@
+rsv_f - stabilize_prefusion - hermes_py_050_ft_casp12_perc0p5_relaxed_pred:
+  S190F: rank nan
+  V207L: rank nan
+  D486H: rank nan
+  E487Q: rank nan
+  F488W: rank nan
+  D489H: rank nan
+  S215P: rank nan
+
+rsv_f - stabilize_prefusion - proteinmpnn_v_48_030:
+  S190F: rank nan
+  V207L: rank nan
+  D486H: rank nan
+  E487Q: rank nan
+  F488W: rank nan
+  D489H: rank nan
+  S215P: rank nan
+
+rsv_f - stab_pre_destab_post - hermes_py_050_ft_casp12_perc0p5_relaxed_pred:
+  S190F: rank 53
+  V207L: rank nan
+  D486H: rank nan
+  E487Q: rank nan
+  F488W: rank nan
+  D489H: rank nan
+  S215P: rank 30
+
+rsv_f - stab_pre_destab_post - proteinmpnn_v_48_030:
+  S190F: rank nan
+  V207L: rank nan
+  D486H: rank nan
+  E487Q: rank nan
+  F488W: rank nan
+  D489H: rank nan
+  S215P: rank nan
+
+denv_e - stabilize_prefusion - hermes_py_050_ft_casp12_perc0p5_relaxed_pred:
+  A259W: rank nan
+  T262R: rank nan
+  S29K: rank nan
+  T33V: rank 1
+  A35M: rank nan
+  G106D: rank nan
+  T280P: rank nan
+  F279W: rank nan
+
+denv_e - stabilize_prefusion - proteinmpnn_v_48_030:
+  A259W: rank nan
+  T262R: rank nan
+  S29K: rank 28
+  T33V: rank 5
+  A35M: rank nan
+  G106D: rank nan
+  T280P: rank nan
+  F279W: rank nan
+
+denv_e - stab_pre_destab_post - hermes_py_050_ft_casp12_perc0p5_relaxed_pred:
+  A259W: rank nan
+  T262R: rank nan
+  S29K: rank nan
+  T33V: rank nan
+  A35M: rank nan
+  G106D: rank nan
+  T280P: rank nan
+  F279W: rank nan
+
+denv_e - stab_pre_destab_post - proteinmpnn_v_48_030:
+  A259W: rank nan
+  T262R: rank nan
+  S29K: rank nan
+  T33V: rank nan
+  A35M: rank 20
+  G106D: rank 14
+  T280P: rank nan
+  F279W: rank nan
+

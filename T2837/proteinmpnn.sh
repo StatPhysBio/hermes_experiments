@@ -2,7 +2,7 @@
 
 proteinmpnn_dir=/gscratch/spe/gvisan01/ProteinMPNN-copy/mutation_effect_prediction/
 
-base_dir='/gscratch/spe/gvisan01/hermes/experiments/T2837/'
+base_dir='/gscratch/stf/gvisan01/hermes_inference/hermes_experiments/T2837/'
 
 model_version_list='v_48_030 v_48_020 v_48_002'
 
@@ -26,10 +26,20 @@ for model_version in $model_version_list
     #                     --use_mt_structure 0 \
     #                     --system_name T2837
 
-    python -u correlations__with_percentiles.py \
+    # python -u correlations__with_percentiles.py \
+    #                     --model_version proteinmpnn_$model_version \
+    #                     --use_mt_structure 0 \
+    #                     --system_name T2837
+
+    # python -u correlations_stratified.py \
+    #                     --model_version 'proteinmpnn_'$model_version
+
+    python -u correlations_stratified_by_similarity_to_training.py \
+                        --model_version proteinmpnn_$model_version
+
+    python -u correlations_stratified_by_similarity_to_training__bootstraps.py \
                         --model_version proteinmpnn_$model_version \
-                        --use_mt_structure 0 \
-                        --system_name T2837
+                        --n_bootstraps 1000
 
 done
 

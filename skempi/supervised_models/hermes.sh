@@ -1,6 +1,6 @@
 
 
-model_version_list='hermes_bp_000_ft_skempi hermes_bp_050_ft_skempi hermes_py_000_ft_skempi hermes_py_050_ft_skempi'
+model_version_list='hermes_py_000_ft_skempi hermes_py_050_ft_skempi' # hermes_bp_000_ft_skempi hermes_bp_050_ft_skempi 
 
 
 use_mt_structure='0'

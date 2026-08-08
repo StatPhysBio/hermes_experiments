@@ -1,0 +1,8 @@
+label,mutation,chain,pdb,type
+Cav1,S190F,B,3rrr,positive
+Cav1,V207L,B,3rrr,positive
+TriC,D486H,B,3rrr,positive
+TriC,E487Q,B,3rrr,positive
+TriC,F488W,B,3rrr,positive
+TriC,D489H,B,3rrr,positive
+Prol,S215P,B,3rrr,positive

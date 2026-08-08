@@ -1,8 +1,8 @@
-label,mutation,chain,pdb
-Cav1,S190F,A,4jhw_trimer
-Cav1,V207L,A,4jhw_trimer
-TriC,D486H,A,4jhw_trimer
-TriC,E487Q,A,4jhw_trimer
-TriC,F488W,A,4jhw_trimer
-TriC,D489H,A,4jhw_trimer
-Prol,S215P,A,4jhw_trimer
+label,mutation,chain,pdb,type,has_struc_neigh_in_label
+Cav1,S190F,A,4jhw_trimer,positive,0
+Cav1,V207L,A,4jhw_trimer,positive,0
+TriC,D486H,A,4jhw_trimer,positive,1
+TriC,E487Q,A,4jhw_trimer,positive,1
+TriC,F488W,A,4jhw_trimer,positive,1
+TriC,D489H,A,4jhw_trimer,positive,1
+Prol,S215P,A,4jhw_trimer,positive,0

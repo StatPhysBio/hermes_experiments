@@ -23,8 +23,8 @@ if __name__ == '__main__':
     min_num_of_mutants_for_groups = 10
     system = 'SKEMPI'
     system_name_in_csv_file = 'test_targets'
-    mutation_column = 'variant'
-    pdb_column = 'pdbid'
+    mutation_column = 'Mutation(s)_cleaned'
+    pdb_column = '#Pdb'
 
     old_target_column = 'score'
     target_column = 'ddg'
@@ -55,6 +55,11 @@ if __name__ == '__main__':
     for num_mut_mode in ['single_point_mutations']:
 
         df_full = df_full_orig.copy()
+
+        ## add mutation location column by crossing with the original csv file that has the mutation location information
+        df_orig = pd.read_csv('../skempi_v2_cleaned_NO_1KBH.csv')
+        df_orig = df_orig.loc[:, ['#Pdb', 'Mutation(s)_cleaned', 'iMutation_Location(s)']]
+        df_full = df_full.merge(df_orig, on=['#Pdb', 'Mutation(s)_cleaned'], how='left')
 
         if num_mut_mode == 'single_point_mutations':
             is_single_point_mutation = [len(mutation.split('|')) == 1 for mutation in df_full[mutation_column]]
@@ -153,6 +158,27 @@ if __name__ == '__main__':
 
         pr, pr_std, pr_pval, sr, sr_std, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_full, do_group_structures=True)
         correlations_dict['Per-Structure'][num_mut_mode] = {'Pr': float(pr), 'Pr_std': float(pr_std), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_std': float(sr_std), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(auroc), 'accuracy': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+        ## get metrics for different mutation locations, only do it for single point mutations to be robust
+        if num_mut_mode == 'single_point_mutations':
+            mutation_locations = set()
+            for mutation_location in df_full['iMutation_Location(s)'].values:
+                mutation_locations.add(mutation_location)
+                
+            for mutation_location in mutation_locations:
+                df_subset = df_full.loc[df_full['iMutation_Location(s)'] == mutation_location].reset_index(drop=True)
+                pr, pr_pval, sr, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_subset)
+                correlations_dict['Overall'][f'{num_mut_mode}-mutation_location={mutation_location}'] = {'Pr': float(pr), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(auroc), 'accuracy': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+                pr, pr_std, pr_pval, sr, sr_std, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_subset, do_group_structures=True)
+                correlations_dict['Per-Structure'][f'{num_mut_mode}-mutation_location={mutation_location}'] = {'Pr': float(pr), 'Pr_std': float(pr_std), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_std': float(sr_std), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+            df_non_core = df_full.loc[df_full['iMutation_Location(s)'] != 'COR'].reset_index(drop=True)
+            pr, pr_pval, sr, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_non_core)
+            correlations_dict['Overall'][f'{num_mut_mode}-mutation_location=non-COR'] = {'Pr': float(pr), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(auroc), 'accuracy': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
+
+            pr, pr_std, pr_pval, sr, sr_std, sr_pval, precision, recall, f1, auroc, accuracy, num, num_struc = get_correlations(df_non_core, do_group_structures=True)
+            correlations_dict['Per-Structure'][f'{num_mut_mode}-mutation_location=non-COR'] = {'Pr': float(pr), 'Pr_std': float(pr_std), 'Pr_pval': float(pr_pval), 'Sr': float(sr), 'Sr_std': float(sr_std), 'Sr_pval': float(sr_pval), 'precision': float(precision), 'recall': float(recall), 'f1': float(f1), 'auroc': float(accuracy), 'num': float(num), 'num_struc': float(num_struc)}
 
     os.makedirs(os.path.join(this_file_dir, args.dataset, 'results', args.model_version_base + '_' + args.dataset), exist_ok=True)
     with open(os.path.join(this_file_dir, args.dataset, 'results', args.model_version_base + '_' + args.dataset, f"{system_name_in_csv_file}-{args.model_version_base + '_' + args.dataset}-use_mt_structure={use_mt_structure}-correlations.json"), 'w') as f:

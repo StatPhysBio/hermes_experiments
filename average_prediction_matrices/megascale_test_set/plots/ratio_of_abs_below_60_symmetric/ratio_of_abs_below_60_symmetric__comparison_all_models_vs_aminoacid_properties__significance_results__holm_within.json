@@ -1,0 +1,1229 @@
+{
+    "all": {
+        "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+            "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.8394546443652707
+                ],
+                "steric": [
+                    false,
+                    0.08395070634061753
+                ]
+            },
+            "thermompnn": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.2758633481363263
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.047242505538299194
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    2.5312032927561273e-05
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+            "thermompnn": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.42930618275925053
+                ],
+                "steric": [
+                    false,
+                    0.0893371051488192
+                ]
+            },
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.10361504668713448
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    3.753113538672635e-05
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.11548976758108398
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.007293143128739034
+                ],
+                "steric": [
+                    true,
+                    0.027944695628945967
+                ]
+            }
+        },
+        "thermompnn": {
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.2850641176270391
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.047242505538299194
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    9.227802099209388e-06
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "neg_ddg": {
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.3502527754760347
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.024761836950649024
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.0019489572554571264
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.00014217136227299369
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.3627685745233263
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.001759076048369496
+                ],
+                "steric": [
+                    false,
+                    0.10361504668713448
+                ]
+            }
+        },
+        "hermes_py_050": {
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.03563572320196032
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.0003377804306030344
+                ],
+                "steric": [
+                    true,
+                    0.029274098002205054
+                ]
+            }
+        },
+        "proteinmpnn_v_48_030": {
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    4.35835164181961e-05
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "blosum62": {}
+    },
+    "surface": {
+        "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+            "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.029588190566169032
+                ],
+                "steric": [
+                    false,
+                    0.3646493170352545
+                ]
+            },
+            "thermompnn": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.12547609932911052
+                ],
+                "steric": [
+                    false,
+                    0.7764151358031597
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.7933819357443171
+                ],
+                "steric": [
+                    true,
+                    0.04429719650247869
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.7933819357443171
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    4.602878140789625e-07
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+            "thermompnn": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.00902504045058525
+                ],
+                "steric": [
+                    false,
+                    0.23840985442597346
+                ]
+            },
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.7687653462066008
+                ],
+                "steric": [
+                    false,
+                    0.4811189496897767
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.0001786686801899335
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.914907412768465
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.002290042614727917
+                ],
+                "steric": [
+                    false,
+                    0.25376651674017114
+                ]
+            }
+        },
+        "thermompnn": {
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.7431558709366879
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.04778129079666117
+                ],
+                "steric": [
+                    false,
+                    0.5408481977641825
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.4003309462129811
+                ],
+                "steric": [
+                    false,
+                    0.07708169157205838
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.3638787715059703
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    1.6748777000006695e-07
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "neg_ddg": {
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.013753294864216482
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    1.4489027735698585e-05
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.0004959117494786941
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.0030637317742126685
+                ],
+                "steric": [
+                    false,
+                    0.6366694706948306
+                ]
+            }
+        },
+        "hermes_py_050": {
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.0037157986591763144
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    4.63235650795556e-05
+                ],
+                "steric": [
+                    true,
+                    0.020816201381497455
+                ]
+            }
+        },
+        "proteinmpnn_v_48_030": {
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    2.0072885249876953e-05
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "blosum62": {}
+    },
+    "core": {
+        "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+            "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.10860692627534865
+                ],
+                "steric": [
+                    false,
+                    0.3651381546144227
+                ]
+            },
+            "thermompnn": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.379173855919669
+                ]
+            },
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.6725142407671438
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    1.7763765891006965e-06
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.00015394505588569787
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.009451345958367613
+                ],
+                "steric": [
+                    true,
+                    0.0010143923597038772
+                ]
+            }
+        },
+        "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+            "thermompnn": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.041929741662760034
+                ],
+                "steric": [
+                    true,
+                    0.004638574018287204
+                ]
+            },
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.05584387033234983
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.3025850289225592
+                ],
+                "steric": [
+                    false,
+                    0.2819841347625889
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.1996642387992115
+                ],
+                "steric": [
+                    true,
+                    2.394749517261995e-08
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.0042346090838732385
+                ],
+                "steric": [
+                    true,
+                    1.990307503512877e-06
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    5.247769298867268e-06
+                ]
+            }
+        },
+        "thermompnn": {
+            "neg_ddg": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.3025850289225592
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    0.6951612138261812
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    8.199923684473096e-05
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    0.015278586334424298
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.003839334536809241
+                ],
+                "steric": [
+                    false,
+                    0.08308919413579166
+                ]
+            }
+        },
+        "neg_ddg": {
+            "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            },
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    1.619667061042717e-05
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.022407722869451457
+                ],
+                "steric": [
+                    true,
+                    0.0033450254533052897
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.7762805795283341
+                ],
+                "steric": [
+                    true,
+                    0.015278586334424298
+                ]
+            }
+        },
+        "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+            "hermes_py_050": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    1.0
+                ],
+                "steric": [
+                    true,
+                    4.900202863480249e-06
+                ]
+            },
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.42488200542922294
+                ],
+                "steric": [
+                    true,
+                    0.0010079395518580803
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.03127586736526608
+                ],
+                "steric": [
+                    true,
+                    0.004305382457543295
+                ]
+            }
+        },
+        "hermes_py_050": {
+            "proteinmpnn_v_48_030": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    false,
+                    0.553496565113065
+                ],
+                "steric": [
+                    true,
+                    0.013874812610803753
+                ]
+            },
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.018394508135116092
+                ],
+                "steric": [
+                    true,
+                    0.015278586334424298
+                ]
+            }
+        },
+        "proteinmpnn_v_48_030": {
+            "blosum62": {
+                "electronic": [
+                    false,
+                    1.0
+                ],
+                "hydrophobic": [
+                    true,
+                    0.00016777996692046135
+                ],
+                "steric": [
+                    false,
+                    1.0
+                ]
+            }
+        },
+        "blosum62": {}
+    }
+}

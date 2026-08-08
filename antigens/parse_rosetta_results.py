@@ -5,7 +5,7 @@ import pandas as pd
 
 AMINOACIDS = 'ACDEFGHIKLMNPQRSTVWY'
 
-ANTIGEN_TO_PDBID = {
+ANTIGEN_TO_PDBID_PREFUSION = {
     'denv_e': '1oan',
     'ha': '7vdf',
     'hmpv_f': '5wb0',
@@ -13,12 +13,26 @@ ANTIGEN_TO_PDBID = {
     'sars_cov_2': '6vsb',
 }
 
-ANTIGENS = list(ANTIGEN_TO_PDBID.keys())
-
+ANTIGEN_TO_PDBID_POSTFUSION = {
+    'denv_e': '1ok8',
+    'hmpv_f': '5l1x',
+    'rsv_f': '3rrr',
+    'sars_cov_2': '8fdw',
+}
 
 if __name__ == '__main__':
 
+    pre_or_post = 'post' # pre - post
+
+    if pre_or_post == 'pre':
+        ANTIGEN_TO_PDBID = ANTIGEN_TO_PDBID_PREFUSION
+    else:
+        ANTIGEN_TO_PDBID = ANTIGEN_TO_PDBID_POSTFUSION
+    
+    ANTIGENS = list(ANTIGEN_TO_PDBID.keys())
+
     for antigen in ANTIGENS:
+
         pdbid = ANTIGEN_TO_PDBID[antigen]
         
         mutations_df = pd.read_csv(f'{antigen}/mutations.csv')
@@ -63,7 +77,7 @@ if __name__ == '__main__':
         for key, values in extra_data.items():
             mutations_df[key] = values
 
-        mutations_df.to_csv(f'{antigen}/results/rosetta.csv', index=False)
+        mutations_df.to_csv(f'{antigen}/results/rosetta{"_postfusion" if pre_or_post == "post" else ""}.csv', index=False)
 
 
             

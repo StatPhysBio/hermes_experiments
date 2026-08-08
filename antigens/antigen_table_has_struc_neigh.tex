@@ -1,0 +1,40 @@
+\begin{table}[t]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{c c c c | c c c c c c c}
+            \toprule
+            \multirow{2}{*}{\makecell{antigen\\PDB id}} &
+            \multirow{2}{*}{\makecell{stabilized\\name}} &
+            \multirow{2}{*}{mutation} &
+            \multirow{2}{*}{\makecell{BLOSUM62\\score ; rank}} &
+                \makecell{Rosetta} & \makecell{Protein\\MPNN\\0.30} & \makecell{Thermo\\MPNN\\+ Megascale} & \makecell{HERMES\\-{\em fixed} 0.50} & \makecell{HERMES\\-{\em FT\_relaxed}\\0.50} & \makecell{HERMES\\-{\em fixed} 0.50\\+ cDNA117k} & \makecell{HERMES\\-{\em fixed} 0.50\\+ Megascale} \\
+                \cmidrule(lr){5-11}
+                & & & & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ \\
+                \midrule
+            \multirow{4}{*}{\makecell{RSV-F\\4JHW}} & \multirow{4}{*}{TriC \citep{mclellan_structure-based_2013}} & D486H & -1 ; 7 & \green 9 $\rightarrow$ 2 & 1 $\rightarrow$ 9 & 1 $\rightarrow$ 8 & \greenl 5 $\rightarrow$ 4 & \greenl 10 $\rightarrow$ 4 & 20 $\rightarrow$ 9 & 18 $\rightarrow$ 9 \\
+             &  & E487Q & 2 ; 3 & 2 $\rightarrow$ 9 & 1 $\rightarrow$ 13 & 1 $\rightarrow$ 12 & \yellowl 2 $\rightarrow$ 3 & 4 $\rightarrow$ 5 & 11 $\rightarrow$ 12 & 14 $\rightarrow$ 12 \\
+             &  & F488W & 1 ; 3 & 15 $\rightarrow$ 17 & 1 $\rightarrow$ 14 & \green 3 $\rightarrow$ 1 & 2 $\rightarrow$ 6 & 1 $\rightarrow$ 13 & \yellowl 1 $\rightarrow$ 3 & \yellowl 1 $\rightarrow$ 2 \\
+             &  & D489H & -1 ; 7 & \green 5 $\rightarrow$ 2 & 3 $\rightarrow$ 14 & 5 $\rightarrow$ 12 & 11 $\rightarrow$ 8 & 18 $\rightarrow$ 15 & 20 $\rightarrow$ 11 & 17 $\rightarrow$ 12 \\
+            \midrule
+            \multirow{2}{*}{\makecell{HA\\7VDF}} & \multirow{2}{*}{Universal-HA \citep{milder_universal_2022}} & K380I & -3 ; 19 & \green 17 $\rightarrow$ 1 & \green 9 $\rightarrow$ 1 & \green 11 $\rightarrow$ 1 & \greenl 8 $\rightarrow$ 4 & \green 14 $\rightarrow$ 3 & \green 13 $\rightarrow$ 2 & \green 17 $\rightarrow$ 2 \\
+             &  & E432I & -3 ; 19 & 14 $\rightarrow$ 9 & \green 12 $\rightarrow$ 2 & \green 13 $\rightarrow$ 2 & \greenl 9 $\rightarrow$ 4 & \greenl 15 $\rightarrow$ 5 & \green 12 $\rightarrow$ 3 & \green 14 $\rightarrow$ 3 \\
+            \midrule
+            \multirow{6}{*}{\makecell{DENV-E\\1OAN}} & \multirow{6}{*}{SC12 \citep{phan_conserved_2022}} & T33V & 0 ; 3 & \greenl 9 $\rightarrow$ 4 & \green 3 $\rightarrow$ 1 & \green 6 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 5 $\rightarrow$ 1 & \green 10 $\rightarrow$ 1 & \green 10 $\rightarrow$ 1 \\
+             &  & A35M & -1 ; 13 & \greenl 11 $\rightarrow$ 4 & \green 6 $\rightarrow$ 1 & 10 $\rightarrow$ 8 & 1 $\rightarrow$ 12 & 1 $\rightarrow$ 11 & 1 $\rightarrow$ 7 & 6 $\rightarrow$ 7 \\
+             &  & A259W & -3 ; 20 & \green 7 $\rightarrow$ 1 & \yellowl 1 $\rightarrow$ 3 & 4 $\rightarrow$ 11 & 1 $\rightarrow$ 20 & 1 $\rightarrow$ 13 & \yellowl 1 $\rightarrow$ 2 & \green 2 $\rightarrow$ 1 \\
+             &  & T262R & -1 ; 11 & \green 15 $\rightarrow$ 3 & 1 $\rightarrow$ 15 & 18 $\rightarrow$ 7 & 3 $\rightarrow$ 14 & \green 10 $\rightarrow$ 3 & \green 16 $\rightarrow$ 3 & \greenl 17 $\rightarrow$ 4 \\
+             &  & F279W & 1 ; 3 & \green 3 $\rightarrow$ 1 & 4 $\rightarrow$ 11 & \green 4 $\rightarrow$ 1 & 1 $\rightarrow$ 6 & 3 $\rightarrow$ 7 & 1 $\rightarrow$ 4 & \yellowl 1 $\rightarrow$ 2 \\
+             &  & T280P & -1 ; 13 & \green 12 $\rightarrow$ 2 & 7 $\rightarrow$ 10 & 9 $\rightarrow$ 14 & 4 $\rightarrow$ 19 & \green 6 $\rightarrow$ 2 & 2 $\rightarrow$ 20 & 8 $\rightarrow$ 19 \\
+            \midrule
+            & \multicolumn{3}{c|}{\green \makecell{proportion of correctly and\\strongly suggested mutations}} & 7/12 & \textbf{4/12} & 5/12 & 1/12 & 4/12 & 4/12 & 4/12 \\
+            \cmidrule(lr){2-11}
+            & \multicolumn{3}{c|}{\greenl \makecell{proportion of correctly and\\at least moderately suggested mutations}} & 9/12 & \textbf{4/12} & 5/12 & 4/12 & 6/12 & 4/12 & 5/12 \\
+            \cmidrule(lr){2-11}
+            & \multicolumn{3}{c|}{\makecell{proportion of correctly and\\at least weakly suggested mutations}} & 10/12 & 4/12 & 7/12 & 5/12 & 7/12 & 6/12 & 8/12 \\
+
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Your descriptive caption here.}
+    \label{tab:example}
+\end{table}

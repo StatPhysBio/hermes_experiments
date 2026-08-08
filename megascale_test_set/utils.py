@@ -58,12 +58,14 @@ def get_model_df_and_dir_and_pred_column(model):
     return df, directory, df_path, pred_column
 
 
-def get_model_json_results(model, stratified=False):
+def get_model_json_results(model, stratified=False, stratified_by_similarity=False):
     _, _, df_path, _ = get_model_df_and_dir_and_pred_column(model)
     json_path = df_path.replace('.csv', '_correlations.json')
 
     if stratified:
         json_path = json_path.replace('.json', '_stratified.json')
+    elif stratified_by_similarity:
+        json_path = json_path.replace('.json', '_stratified_by_similarity.json')
 
     with open(json_path) as f:
         results = json.load(f)

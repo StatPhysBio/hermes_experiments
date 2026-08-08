@@ -1,0 +1,45 @@
+\begin{table}[t]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{c c c c | c c c c c c c}
+            \toprule
+            \multirow{2}{*}{\makecell{antigen\\PDB id}} &
+            \multirow{2}{*}{\makecell{stabilized\\name}} &
+            \multirow{2}{*}{mutation} &
+            \multirow{2}{*}{\makecell{BLOSUM62\\score ; rank}} &
+                \makecell{Rosetta} & \makecell{Protein\\MPNN\\0.30} & \makecell{Thermo\\MPNN\\+ Megascale} & \makecell{HERMES\\-{\em fixed} 0.50} & \makecell{HERMES\\-{\em FT\_relaxed}\\0.50} & \makecell{HERMES\\-{\em fixed} 0.50\\+ cDNA117k} & \makecell{HERMES\\-{\em fixed} 0.50\\+ Megascale} \\
+                \cmidrule(lr){5-11}
+                & & & & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ \\
+                \midrule
+            \multirow{9}{*}{\makecell{hMPV-F\\5WB0}} & \multirow{5}{*}{M104 \citep{gonzalez_general_2024}} & L130D & -4 ; 19 & \green 15 $\rightarrow$ 3 & 8 $\rightarrow$ 9 & 4 $\rightarrow$ 10 & 5 $\rightarrow$ 9 & \green 12 $\rightarrow$ 2 & \green 8 $\rightarrow$ 2 & \greenl 10 $\rightarrow$ 4 \\
+             &  & A159L & -1 ; 10 & \green 6 $\rightarrow$ 1 & 1 $\rightarrow$ 12 & 3 $\rightarrow$ 5 & 1 $\rightarrow$ 7 & 2 $\rightarrow$ 4 & \green 7 $\rightarrow$ 3 & \green 5 $\rightarrow$ 3 \\
+             &  & V203I & 3 ; 2 & \green 4 $\rightarrow$ 3 & \yellowl 1 $\rightarrow$ 2 & \yellowl 1 $\rightarrow$ 2 & \yellowl 1 $\rightarrow$ 2 & \green 2 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 \\
+             &  & V430Q & -2 ; 10 & \green 12 $\rightarrow$ 3 & \greenl 7 $\rightarrow$ 4 & \greenl 12 $\rightarrow$ 6 & \green 8 $\rightarrow$ 1 & \greenl 10 $\rightarrow$ 5 & 5 $\rightarrow$ 12 & 10 $\rightarrow$ 8 \\
+             &  & V449D & -3 ; 16 & 13 $\rightarrow$ 8 & \green 13 $\rightarrow$ 3 & \green 16 $\rightarrow$ 2 & \green 11 $\rightarrow$ 2 & \green 15 $\rightarrow$ 2 & \green 18 $\rightarrow$ 2 & \greenl 19 $\rightarrow$ 6 \\
+            \cmidrule(lr){2-11}
+             & \multirow{4}{*}{MPV-2cREKR \citep{bakkers_efficacious_2024}} & V112R & -3 ; 19 & 6 $\rightarrow$ 13 & \green 8 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & 2 $\rightarrow$ 9 & \green 8 $\rightarrow$ 3 & 4 $\rightarrow$ 11 & 5 $\rightarrow$ 10 \\
+             &  & D209E & 2 ; 2 & \green 8 $\rightarrow$ 1 & \green 11 $\rightarrow$ 1 & \greenl 12 $\rightarrow$ 4 & \green 3 $\rightarrow$ 1 & \green 14 $\rightarrow$ 3 & \greenl 15 $\rightarrow$ 6 & 16 $\rightarrow$ 7 \\
+             &  & V231I & 3 ; 2 & \green 3 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 \\
+             &  & E453P & -1 ; 10 & \green 10 $\rightarrow$ 2 & 1 $\rightarrow$ 20 & \yellowl 1 $\rightarrow$ 2 & 8 $\rightarrow$ 19 & \green 13 $\rightarrow$ 1 & 17 $\rightarrow$ 16 & \greenl 19 $\rightarrow$ 6 \\
+            \midrule
+            \multirow{8}{*}{\makecell{DENV-E\\1OAN}} & \multirow{8}{*}{SC12 \citep{phan_conserved_2022}} & S29K & 0 ; 6 & \green 4 $\rightarrow$ 3 & \green 3 $\rightarrow$ 1 & \green 7 $\rightarrow$ 2 & 1 $\rightarrow$ 12 & 2 $\rightarrow$ 5 & 6 $\rightarrow$ 12 & 9 $\rightarrow$ 14 \\
+             &  & T33V & 0 ; 3 & \greenl 9 $\rightarrow$ 4 & \green 3 $\rightarrow$ 1 & \green 6 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 5 $\rightarrow$ 1 & \green 10 $\rightarrow$ 1 & \green 10 $\rightarrow$ 1 \\
+             &  & A35M & -1 ; 13 & \greenl 11 $\rightarrow$ 4 & \green 6 $\rightarrow$ 1 & 10 $\rightarrow$ 8 & 1 $\rightarrow$ 12 & 1 $\rightarrow$ 11 & 1 $\rightarrow$ 7 & 6 $\rightarrow$ 7 \\
+             &  & G106D & -1 ; 5 & \green 18 $\rightarrow$ 1 & \green 11 $\rightarrow$ 1 & 6 $\rightarrow$ 11 & \green 8 $\rightarrow$ 1 & \green 6 $\rightarrow$ 2 & \green 20 $\rightarrow$ 1 & \green 18 $\rightarrow$ 1 \\
+             &  & A259W & -3 ; 20 & \green 7 $\rightarrow$ 1 & \yellowl 1 $\rightarrow$ 3 & 4 $\rightarrow$ 11 & 1 $\rightarrow$ 20 & 1 $\rightarrow$ 13 & \yellowl 1 $\rightarrow$ 2 & \green 2 $\rightarrow$ 1 \\
+             &  & T262R & -1 ; 11 & \green 15 $\rightarrow$ 3 & 1 $\rightarrow$ 15 & 18 $\rightarrow$ 7 & 3 $\rightarrow$ 14 & \green 10 $\rightarrow$ 3 & \green 16 $\rightarrow$ 3 & \greenl 17 $\rightarrow$ 4 \\
+             &  & F279W & 1 ; 3 & \green 3 $\rightarrow$ 1 & 4 $\rightarrow$ 11 & \green 4 $\rightarrow$ 1 & 1 $\rightarrow$ 6 & 3 $\rightarrow$ 7 & 1 $\rightarrow$ 4 & \yellowl 1 $\rightarrow$ 2 \\
+             &  & T280P & -1 ; 13 & \green 12 $\rightarrow$ 2 & 7 $\rightarrow$ 10 & 9 $\rightarrow$ 14 & 4 $\rightarrow$ 19 & \green 6 $\rightarrow$ 2 & 2 $\rightarrow$ 20 & 8 $\rightarrow$ 19 \\
+            \midrule
+            & \multicolumn{3}{c|}{\green \makecell{proportion of correctly and\\strongly suggested mutations}} & 13/17 & \textbf{8/17} & \textbf{6/17} & 6/17 & 11/17 & \textbf{8/17} & \textbf{6/17} \\
+            \cmidrule(lr){2-11}
+            & \multicolumn{3}{c|}{\greenl \makecell{proportion of correctly and\\at least moderately suggested mutations}} & 15/17 & \textbf{9/17} & 8/17 & 6/17 & 12/17 & \textbf{9/17} & 10/17 \\
+            \cmidrule(lr){2-11}
+            & \multicolumn{3}{c|}{\makecell{proportion of correctly and\\at least weakly suggested mutations}} & 16/17 & \textbf{9/17} & 10/17 & 6/17 & 12/17 & 10/17 & 12/17 \\
+
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Your descriptive caption here.}
+    \label{tab:example}
+\end{table}

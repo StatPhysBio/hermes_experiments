@@ -1,0 +1,54 @@
+\begin{table}[t]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{c c c c | c c c c c c c}
+            \toprule
+            \multirow{2}{*}{\makecell{antigen\\PDB id}} &
+            \multirow{2}{*}{\makecell{stabilized\\name}} &
+            \multirow{2}{*}{mutation} &
+            \multirow{2}{*}{\makecell{BLOSUM62\\score ; rank}} &
+                \makecell{Rosetta} & \makecell{Protein\\MPNN\\0.30} & \makecell{Thermo\\MPNN\\+ Megascale} & \makecell{HERMES\\-{\em fixed} 0.50} & \makecell{HERMES\\-{\em FT\_relaxed}\\0.50} & \makecell{HERMES\\-{\em fixed} 0.50\\+ cDNA117k} & \makecell{HERMES\\-{\em fixed} 0.50\\+ Megascale} \\
+                \cmidrule(lr){5-11}
+                & & & & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ & $r_\wt \rightarrow r_\mt$ \\
+                \midrule
+            \multirow{3}{*}{\makecell{RSV-F\\4JHW}} & \multirow{2}{*}{Cav1 \citep{mclellan_structure-based_2013}} & S190F & -2 ; 16 & 19 $\rightarrow$ 11 & 4 $\rightarrow$ 6 & \green 14 $\rightarrow$ 3 & 4 $\rightarrow$ 8 & \greenl 11 $\rightarrow$ 4 & \green 12 $\rightarrow$ 3 & \green 13 $\rightarrow$ 3 \\
+             &  & V207L & 1 ; 3 & \greenl 9 $\rightarrow$ 4 & 2 $\rightarrow$ 7 & \greenl 6 $\rightarrow$ 5 & \yellowl 2 $\rightarrow$ 3 & \green 3 $\rightarrow$ 2 & \green 3 $\rightarrow$ 2 & \green 3 $\rightarrow$ 2 \\
+            \cmidrule(lr){2-11}
+             & \multirow{1}{*}{Uncl. \citep{lee_rational_2024}} & S215P & -1 ; 13 & \green 13 $\rightarrow$ 1 & 1 $\rightarrow$ 16 & 10 $\rightarrow$ 20 & 10 $\rightarrow$ 15 & \green 6 $\rightarrow$ 3 & 16 $\rightarrow$ 19 & 4 $\rightarrow$ 20 \\
+            \midrule
+            \multirow{1}{*}{\makecell{HA\\7VDF}} & \multirow{1}{*}{Universal-HA \citep{milder_universal_2022}} & H355W & -2 ; 12 & \green 5 $\rightarrow$ 1 & \green 5 $\rightarrow$ 1 & \green 4 $\rightarrow$ 2 & \green 4 $\rightarrow$ 3 & \green 7 $\rightarrow$ 2 & \green 5 $\rightarrow$ 3 & \green 8 $\rightarrow$ 3 \\
+            \midrule
+            \multirow{11}{*}{\makecell{hMPV-F\\5WB0}} & \multirow{5}{*}{M104 \citep{gonzalez_general_2024}} & L130D & -4 ; 19 & \green 15 $\rightarrow$ 3 & 8 $\rightarrow$ 9 & 4 $\rightarrow$ 10 & 5 $\rightarrow$ 9 & \green 12 $\rightarrow$ 2 & \green 8 $\rightarrow$ 2 & \greenl 10 $\rightarrow$ 4 \\
+             &  & A159L & -1 ; 10 & \green 6 $\rightarrow$ 1 & 1 $\rightarrow$ 12 & 3 $\rightarrow$ 5 & 1 $\rightarrow$ 7 & 2 $\rightarrow$ 4 & \green 7 $\rightarrow$ 3 & \green 5 $\rightarrow$ 3 \\
+             &  & V203I & 3 ; 2 & \green 4 $\rightarrow$ 3 & \yellowl 1 $\rightarrow$ 2 & \yellowl 1 $\rightarrow$ 2 & \yellowl 1 $\rightarrow$ 2 & \green 2 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 \\
+             &  & V430Q & -2 ; 10 & \green 12 $\rightarrow$ 3 & \greenl 7 $\rightarrow$ 4 & \greenl 12 $\rightarrow$ 6 & \green 8 $\rightarrow$ 1 & \greenl 10 $\rightarrow$ 5 & 5 $\rightarrow$ 12 & 10 $\rightarrow$ 8 \\
+             &  & V449D & -3 ; 16 & 13 $\rightarrow$ 8 & \green 13 $\rightarrow$ 3 & \green 16 $\rightarrow$ 2 & \green 11 $\rightarrow$ 2 & \green 15 $\rightarrow$ 2 & \green 18 $\rightarrow$ 2 & \greenl 19 $\rightarrow$ 6 \\
+            \cmidrule(lr){2-11}
+             & \multirow{4}{*}{MPV-2cREKR \citep{bakkers_efficacious_2024}} & V112R & -3 ; 19 & 6 $\rightarrow$ 13 & \green 8 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & 2 $\rightarrow$ 9 & \green 8 $\rightarrow$ 3 & 4 $\rightarrow$ 11 & 5 $\rightarrow$ 10 \\
+             &  & D209E & 2 ; 2 & \green 8 $\rightarrow$ 1 & \green 11 $\rightarrow$ 1 & \greenl 12 $\rightarrow$ 4 & \green 3 $\rightarrow$ 1 & \green 14 $\rightarrow$ 3 & \greenl 15 $\rightarrow$ 6 & 16 $\rightarrow$ 7 \\
+             &  & V231I & 3 ; 2 & \green 3 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 \\
+             &  & E453P & -1 ; 10 & \green 10 $\rightarrow$ 2 & 1 $\rightarrow$ 20 & \yellowl 1 $\rightarrow$ 2 & 8 $\rightarrow$ 19 & \green 13 $\rightarrow$ 1 & 17 $\rightarrow$ 16 & \greenl 19 $\rightarrow$ 6 \\
+            \cmidrule(lr){2-11}
+             & \multirow{2}{*}{Uncl. \citep{lee_rational_2024}} & E80D & 2 ; 2 & 18 $\rightarrow$ 13 & \green 3 $\rightarrow$ 1 & 13 $\rightarrow$ 18 & 1 $\rightarrow$ 12 & 7 $\rightarrow$ 17 & 15 $\rightarrow$ 19 & 14 $\rightarrow$ 18 \\
+             &  & V155P & -2 ; 13 & 10 $\rightarrow$ 20 & 4 $\rightarrow$ 20 & 1 $\rightarrow$ 20 & 1 $\rightarrow$ 19 & 1 $\rightarrow$ 20 & 2 $\rightarrow$ 20 & 4 $\rightarrow$ 20 \\
+            \midrule
+            \multirow{2}{*}{\makecell{DENV-E\\1OAN}} & \multirow{2}{*}{SC12 \citep{phan_conserved_2022}} & S29K & 0 ; 6 & \green 4 $\rightarrow$ 3 & \green 3 $\rightarrow$ 1 & \green 7 $\rightarrow$ 2 & 1 $\rightarrow$ 12 & 2 $\rightarrow$ 5 & 6 $\rightarrow$ 12 & 9 $\rightarrow$ 14 \\
+             &  & G106D & -1 ; 5 & \green 18 $\rightarrow$ 1 & \green 11 $\rightarrow$ 1 & 6 $\rightarrow$ 11 & \green 8 $\rightarrow$ 1 & \green 6 $\rightarrow$ 2 & \green 20 $\rightarrow$ 1 & \green 18 $\rightarrow$ 1 \\
+            \midrule
+            \multirow{4}{*}{\makecell{SARS-Cov-2\\6VSB}} & \multirow{4}{*}{hexapro \citep{hsieh_structure-based_2020}} & F817P & -4 ; 20 & \green 3 $\rightarrow$ 1 & \green 17 $\rightarrow$ 1 & 1 $\rightarrow$ 12 & 2 $\rightarrow$ 17 & \green 5 $\rightarrow$ 1 & 3 $\rightarrow$ 19 & 2 $\rightarrow$ 19 \\
+             &  & A892P & -1 ; 14 & \green 16 $\rightarrow$ 3 & \green 5 $\rightarrow$ 1 & 2 $\rightarrow$ 4 & \green 2 $\rightarrow$ 1 & \green 4 $\rightarrow$ 1 & \green 3 $\rightarrow$ 1 & \green 6 $\rightarrow$ 1 \\
+             &  & A899P & -1 ; 14 & 8 $\rightarrow$ 19 & 7 $\rightarrow$ 9 & 7 $\rightarrow$ 18 & 2 $\rightarrow$ 6 & \green 4 $\rightarrow$ 1 & 8 $\rightarrow$ 15 & 5 $\rightarrow$ 16 \\
+             &  & A942P & -1 ; 14 & 5 $\rightarrow$ 12 & \green 4 $\rightarrow$ 1 & 2 $\rightarrow$ 8 & 1 $\rightarrow$ 5 & \green 2 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 & \green 2 $\rightarrow$ 1 \\
+            \midrule
+            & \multicolumn{3}{c|}{\green \makecell{proportion of correctly and\\strongly suggested mutations}} & 13/21 & \textbf{11/21} & \textbf{6/21} & 7/21 & 15/21 & \textbf{11/21} & \textbf{9/21} \\
+            \cmidrule(lr){2-11}
+            & \multicolumn{3}{c|}{\greenl \makecell{proportion of correctly and\\at least moderately suggested mutations}} & 14/21 & \textbf{12/21} & \textbf{9/21} & 7/21 & 17/21 & \textbf{12/21} & \textbf{12/21} \\
+            \cmidrule(lr){2-11}
+            & \multicolumn{3}{c|}{\makecell{proportion of correctly and\\at least weakly suggested mutations}} & 17/21 & \textbf{12/21} & 9/21 & 7/21 & 17/21 & \textbf{13/21} & 14/21 \\
+
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Your descriptive caption here.}
+    \label{tab:example}
+\end{table}

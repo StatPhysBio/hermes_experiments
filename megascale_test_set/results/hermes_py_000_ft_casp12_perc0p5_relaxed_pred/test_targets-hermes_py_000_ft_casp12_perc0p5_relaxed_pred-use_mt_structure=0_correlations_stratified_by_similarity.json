@@ -1,0 +1,417 @@
+{
+    "blastp_on_casp12": {
+        "remote homolog (<40%)": {
+            "pearson": [
+                -0.5792611711451452,
+                0.0
+            ],
+            "spearman": [
+                -0.4905247740598138,
+                0.0
+            ],
+            "precision": 0.43176895306859203,
+            "recall": 0.20006691201070592,
+            "f1_score": 0.27343392775491543,
+            "auroc": 0.6841961909567571,
+            "accuracy": 0.7462066762498003,
+            "count": 12522,
+            "num_structures": 12,
+            "num_stabilizing": 2989,
+            "num_destabilizing": 9533
+        },
+        "medium homolog (40-80%)": {
+            "pearson": [
+                -0.5891286494451343,
+                0.0
+            ],
+            "spearman": [
+                -0.5243975198269374,
+                0.0
+            ],
+            "precision": 0.6210526315789474,
+            "recall": 0.20379965457685664,
+            "f1_score": 0.3068920676202861,
+            "auroc": 0.7330854767107878,
+            "accuracy": 0.6826751339551498,
+            "count": 5039,
+            "num_structures": 5,
+            "num_stabilizing": 1737,
+            "num_destabilizing": 3302
+        },
+        "close homolog (>80%)": {
+            "pearson": [
+                -0.5155309484665956,
+                2.7389506746462943e-216
+            ],
+            "spearman": [
+                -0.46107523501450925,
+                8.431129602264496e-168
+            ],
+            "precision": 0.44921875,
+            "recall": 0.19524617996604415,
+            "f1_score": 0.27218934911242604,
+            "auroc": 0.6785862205487074,
+            "accuracy": 0.8073308270676691,
+            "count": 3192,
+            "num_structures": 3,
+            "num_stabilizing": 589,
+            "num_destabilizing": 2603
+        }
+    },
+    "blastp_on_casp12_coarse": {
+        "remote homolog (<50%)": {
+            "pearson": [
+                -0.5930779226501983,
+                0.0
+            ],
+            "spearman": [
+                -0.5021742426005328,
+                0.0
+            ],
+            "precision": 0.46426426426426426,
+            "recall": 0.1925280199252802,
+            "f1_score": 0.2721830985915493,
+            "auroc": 0.6930982604659448,
+            "accuracy": 0.7292730844793713,
+            "count": 15270,
+            "num_structures": 15,
+            "num_stabilizing": 4015,
+            "num_destabilizing": 11255
+        },
+        "close homolog (>50%)": {
+            "pearson": [
+                -0.49694986078609665,
+                0.0
+            ],
+            "spearman": [
+                -0.4669911197577241,
+                3.742538272285065e-295
+            ],
+            "precision": 0.5384615384615384,
+            "recall": 0.22615384615384615,
+            "f1_score": 0.31852654387865653,
+            "auroc": 0.7062478162525976,
+            "accuracy": 0.7705635600948386,
+            "count": 5483,
+            "num_structures": 5,
+            "num_stabilizing": 1300,
+            "num_destabilizing": 4183
+        }
+    },
+    "overall": {
+        "pearson": [
+            -0.5728576640724448,
+            0.0
+        ],
+        "spearman": [
+            -0.5016920228443792,
+            0.0
+        ],
+        "precision": 0.5013206550449023,
+        "recall": 0.2083424807903403,
+        "f1_score": 0.29435483870967744,
+        "auroc": 0.7030539370530644,
+        "accuracy": 0.7443820224719101,
+        "count": 17800,
+        "num_structures": 17,
+        "num_stabilizing": 4555,
+        "num_destabilizing": 13245
+    },
+    "blastp_on_distillation": {
+        "remote homolog (<40%)": {
+            "pearson": [
+                -0.547578011929507,
+                0.0
+            ],
+            "spearman": [
+                -0.5128070657627106,
+                0.0
+            ],
+            "precision": 0.44908180300500833,
+            "recall": 0.2028657616892911,
+            "f1_score": 0.2794805194805195,
+            "auroc": 0.7090107486116117,
+            "accuracy": 0.7662228215068262,
+            "count": 5933,
+            "num_structures": 6,
+            "num_stabilizing": 1326,
+            "num_destabilizing": 4607
+        },
+        "medium homolog (40-80%)": {
+            "pearson": [
+                -0.49764928908373035,
+                1.2133771783679022e-143
+            ],
+            "spearman": [
+                -0.47487150601058026,
+                3.3726488183480835e-129
+            ],
+            "precision": 0.6172413793103448,
+            "recall": 0.2517580872011252,
+            "f1_score": 0.35764235764235763,
+            "auroc": 0.7283537182431591,
+            "accuracy": 0.7193365342645133,
+            "count": 2291,
+            "num_structures": 2,
+            "num_stabilizing": 711,
+            "num_destabilizing": 1580
+        }
+    },
+    "blastp_on_distillation_coarse": {
+        "remote homolog (<50%)": {
+            "pearson": [
+                -0.547578011929507,
+                0.0
+            ],
+            "spearman": [
+                -0.5128070657627106,
+                0.0
+            ],
+            "precision": 0.44908180300500833,
+            "recall": 0.2028657616892911,
+            "f1_score": 0.2794805194805195,
+            "auroc": 0.7090107486116117,
+            "accuracy": 0.7662228215068262,
+            "count": 5933,
+            "num_structures": 6,
+            "num_stabilizing": 1326,
+            "num_destabilizing": 4607
+        },
+        "close homolog (>50%)": {
+            "pearson": [
+                -0.49764928908373035,
+                1.2133771783679022e-143
+            ],
+            "spearman": [
+                -0.47487150601058026,
+                3.3726488183480835e-129
+            ],
+            "precision": 0.6172413793103448,
+            "recall": 0.2517580872011252,
+            "f1_score": 0.35764235764235763,
+            "auroc": 0.7283537182431591,
+            "accuracy": 0.7193365342645133,
+            "count": 2291,
+            "num_structures": 2,
+            "num_stabilizing": 711,
+            "num_destabilizing": 1580
+        }
+    },
+    "blastp_on_proteinmpnn": {
+        "remote homolog (<40%)": {
+            "pearson": [
+                -0.5710535714716963,
+                0.0
+            ],
+            "spearman": [
+                -0.4741255040940723,
+                0.0
+            ],
+            "precision": 0.4366391184573003,
+            "recall": 0.14938737040527805,
+            "f1_score": 0.2226123595505618,
+            "auroc": 0.6698905825294696,
+            "accuracy": 0.742048234882908,
+            "count": 8583,
+            "num_structures": 8,
+            "num_stabilizing": 2122,
+            "num_destabilizing": 6461
+        },
+        "close homolog (>80%)": {
+            "pearson": [
+                -0.5828367505879426,
+                0.0
+            ],
+            "spearman": [
+                -0.49648063993974656,
+                5.2354432634448845e-307
+            ],
+            "precision": 0.523168908819133,
+            "recall": 0.25945144551519644,
+            "f1_score": 0.3468780971258672,
+            "auroc": 0.699551324567906,
+            "accuracy": 0.7342206089937487,
+            "count": 4959,
+            "num_structures": 5,
+            "num_stabilizing": 1349,
+            "num_destabilizing": 3610
+        },
+        "medium homolog (40-80%)": {
+            "pearson": [
+                -0.5772556443916488,
+                0.0
+            ],
+            "spearman": [
+                -0.5123955231917258,
+                0.0
+            ],
+            "precision": 0.5659025787965616,
+            "recall": 0.20266803488968702,
+            "f1_score": 0.2984510766905931,
+            "auroc": 0.731265118490511,
+            "accuracy": 0.7039221938775511,
+            "count": 6272,
+            "num_structures": 6,
+            "num_stabilizing": 1949,
+            "num_destabilizing": 4323
+        }
+    },
+    "blastp_on_proteinmpnn_coarse": {
+        "remote homolog (<50%)": {
+            "pearson": [
+                -0.5729708762106819,
+                0.0
+            ],
+            "spearman": [
+                -0.48618118763992824,
+                0.0
+            ],
+            "precision": 0.4871495327102804,
+            "recall": 0.1464699683877766,
+            "f1_score": 0.2252227923305428,
+            "auroc": 0.688186040386064,
+            "accuracy": 0.718062106918239,
+            "count": 10176,
+            "num_structures": 10,
+            "num_stabilizing": 2847,
+            "num_destabilizing": 7329
+        },
+        "close homolog (>50%)": {
+            "pearson": [
+                -0.5629703160475943,
+                0.0
+            ],
+            "spearman": [
+                -0.4928024540490368,
+                0.0
+            ],
+            "precision": 0.5214227970897333,
+            "recall": 0.25068013991449667,
+            "f1_score": 0.33858267716535434,
+            "auroc": 0.7115104895989685,
+            "accuracy": 0.7385349657605312,
+            "count": 9638,
+            "num_structures": 9,
+            "num_stabilizing": 2573,
+            "num_destabilizing": 7065
+        }
+    },
+    "blastp_on_casp12_and_proteinmpnn": {
+        "remote homolog (<40%)": {
+            "pearson": [
+                -0.613186322633312,
+                0.0
+            ],
+            "spearman": [
+                -0.510103109606001,
+                0.0
+            ],
+            "precision": 0.4323308270676692,
+            "recall": 0.17584097859327216,
+            "f1_score": 0.25,
+            "auroc": 0.684619751323042,
+            "accuracy": 0.7483129673536385,
+            "count": 5483,
+            "num_structures": 5,
+            "num_stabilizing": 1308,
+            "num_destabilizing": 4175
+        },
+        "different or medium tiers": {
+            "pearson": [
+                -0.5573462387492124,
+                0.0
+            ],
+            "spearman": [
+                -0.5065549406377702,
+                0.0
+            ],
+            "precision": 0.5266507557677009,
+            "recall": 0.22463522225992535,
+            "f1_score": 0.3149381541389153,
+            "auroc": 0.7150841774550553,
+            "accuracy": 0.7458524532297918,
+            "count": 11332,
+            "num_structures": 11,
+            "num_stabilizing": 2947,
+            "num_destabilizing": 8385
+        },
+        "close homolog (>80%)": {
+            "pearson": [
+                -0.3977392185751255,
+                1.1084471078351857e-38
+            ],
+            "spearman": [
+                -0.3792731897675543,
+                4.7068705463287873e-35
+            ],
+            "precision": 0.5480769230769231,
+            "recall": 0.19,
+            "f1_score": 0.28217821782178215,
+            "auroc": 0.6634014598540146,
+            "accuracy": 0.7055837563451777,
+            "count": 985,
+            "num_structures": 1,
+            "num_stabilizing": 300,
+            "num_destabilizing": 685
+        }
+    },
+    "blastp_on_casp12_and_proteinmpnn_coarse": {
+        "remote homolog (<40%)": {
+            "pearson": [
+                -0.613186322633312,
+                0.0
+            ],
+            "spearman": [
+                -0.510103109606001,
+                0.0
+            ],
+            "precision": 0.4323308270676692,
+            "recall": 0.17584097859327216,
+            "f1_score": 0.25,
+            "auroc": 0.684619751323042,
+            "accuracy": 0.7483129673536385,
+            "count": 5483,
+            "num_structures": 5,
+            "num_stabilizing": 1308,
+            "num_destabilizing": 4175
+        },
+        "different or medium tiers": {
+            "pearson": [
+                -0.5573462387492124,
+                0.0
+            ],
+            "spearman": [
+                -0.5065549406377702,
+                0.0
+            ],
+            "precision": 0.5266507557677009,
+            "recall": 0.22463522225992535,
+            "f1_score": 0.3149381541389153,
+            "auroc": 0.7150841774550553,
+            "accuracy": 0.7458524532297918,
+            "count": 11332,
+            "num_structures": 11,
+            "num_stabilizing": 2947,
+            "num_destabilizing": 8385
+        },
+        "close homolog (>80%)": {
+            "pearson": [
+                -0.3977392185751255,
+                1.1084471078351857e-38
+            ],
+            "spearman": [
+                -0.3792731897675543,
+                4.7068705463287873e-35
+            ],
+            "precision": 0.5480769230769231,
+            "recall": 0.19,
+            "f1_score": 0.28217821782178215,
+            "auroc": 0.6634014598540146,
+            "accuracy": 0.7055837563451777,
+            "count": 985,
+            "num_structures": 1,
+            "num_stabilizing": 300,
+            "num_destabilizing": 685
+        }
+    }
+}

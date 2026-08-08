@@ -4,9 +4,26 @@ import numpy as np
 import pandas as pd
 import json
 
-AMINOACIDS = 'ACDEFGHIKLMNPQRSTVWY'
+from Bio.PDB import PDBParser
 
-idx_to_resnum = np.arange(1, 395)
+def get_chain_resnums(pdb_file):
+    parser = PDBParser(QUIET=True)
+    structure = parser.get_structure("struct", pdb_file)
+    
+    chain_resnums = {}
+    for model in structure:
+        for chain in model:
+            resnums = [
+                residue.id[1]
+                for residue in chain
+                if residue.id[0] == " "
+            ]
+            chain_resnums[chain.id] = np.array(resnums)
+        break
+    
+    return chain_resnums
+
+AMINOACIDS = 'ACDEFGHIKLMNPQRSTVWY'
 
 
 def get_percentile_bucket_str(x, perc_list, value_list):
@@ -24,58 +41,64 @@ def get_percentile_bucket_str(x, perc_list, value_list):
     # Return bucket string
     return f"{p0}th - {p1}th"
 
+
 if __name__ == '__main__':
 
-    df = pd.read_csv('mutations.csv')
-    df_preds = pd.read_csv('results_all_sites/ThermoMPNN_inference_1OAN.csv')
+    for postfusion, pdbid in zip(["", "_postfusion"], ["1OAN", "1ok8"]):
 
-    perc_list = [50, 60, 70, 75, 80, 85, 90, 95, 97.5, 99]
-    percentile_file = f'/gscratch/stf/gvisan01/hermes/experiments/average_prediction_matrices/T2837_all_sites/all/distributions/thermompnn__percentiles.json'
-    with open(percentile_file, 'r') as f:
-        percentile_data = json.load(f)
+        idx_to_resnum = np.arange(1, 395)
 
-    df_preds['resnum'] = df_preds['position'].map(lambda x: idx_to_resnum[x])
-    df_preds.rename(columns={'mutation': 'mutant'}, inplace=True)
-    df_preds['mutation'] = df_preds['wildtype'] + df_preds['resnum'].map(str) + df_preds['mutant']
+        print(pdbid, flush=True)
 
-    data_to_add = {'rank_wt': [], 'rank_mt': [], 'delta_logit': [], 'perc_bucket': []}
-    for aa in AMINOACIDS:
-        data_to_add[f'ddG_pred_{aa}'] = []
+        df = pd.read_csv(f'mutations{postfusion}.csv')
+        df_preds = pd.read_csv(f'results_all_sites/ThermoMPNN_inference_{pdbid}_A.csv')
 
-    for mutation in df['mutation']:
-        resnum = int(mutation[1:-1])
-        wt = mutation[0]
-        mt = mutation[-1]
-        df_subset = df_preds[df_preds['resnum'] == resnum]
+        # perc_list = [50, 60, 70, 75, 80, 85, 90, 95, 97.5, 99]
+        # percentile_file = f'/gscratch/stf/gvisan01/hermes/experiments/average_prediction_matrices/T2837_all_sites/all/distributions/thermompnn__percentiles.json'
+        # with open(percentile_file, 'r') as f:
+        #     percentile_data = json.load(f)
 
-        aas = []
-        ddgs = []
-        for i, row in df_subset.iterrows():
-            data_to_add[f'ddG_pred_{row["mutant"]}'].append(row['ddG_pred'])
-            aas.append(row['mutant'])
-            ddgs.append(row['ddG_pred'])
-        rank_wt = (np.array(ddgs) < df_subset[df_subset['mutant'] == wt]['ddG_pred'].values[0]).sum() + 1
-        rank_mt = (np.array(ddgs) < df_subset[df_subset['mutant'] == mt]['ddG_pred'].values[0]).sum() + 1
+        df_preds['resnum'] = df_preds['position'].map(lambda x: idx_to_resnum[x])
+        df_preds.rename(columns={'mutation': 'mutant'}, inplace=True)
+        df_preds['mutation'] = df_preds['wildtype'] + df_preds['resnum'].map(str) + df_preds['mutant']
 
-        aas = np.array(aas)
-        ddgs = np.array(ddgs)
-        delta_logit = -(ddgs[np.where(aas == mt)[0][0]] - ddgs[np.where(aas == wt)[0][0]]) # higher is better
+        data_to_add = {'rank_wt': [], 'rank_mt': [], 'delta_logit': []}
+        for aa in AMINOACIDS:
+            data_to_add[f'ddG_pred_{aa}'] = []
 
-        # compute percentile bucket
-        perc_value_list = [percentile_data[wt][mt][str(perc)] for perc in perc_list]
-        perc_bucket = get_percentile_bucket_str(delta_logit, perc_list, perc_value_list)
+        for mutation in df['mutation']:
+            resnum = int(mutation[1:-1])
+            wt = mutation[0]
+            mt = mutation[-1]
+            df_subset = df_preds[df_preds['resnum'] == resnum]
 
-        data_to_add['rank_wt'].append(rank_wt)
-        data_to_add['rank_mt'].append(rank_mt)
-        data_to_add['delta_logit'].append(delta_logit)
-        data_to_add['perc_bucket'].append(perc_bucket)
+            aas = []
+            ddgs = []
+            for i, row in df_subset.iterrows():
+                data_to_add[f'ddG_pred_{row["mutant"]}'].append(row['ddG_pred'])
+                aas.append(row['mutant'])
+                ddgs.append(row['ddG_pred'])
+            rank_wt = (np.array(ddgs) < df_subset[df_subset['mutant'] == wt]['ddG_pred'].values[0]).sum() + 1
+            rank_mt = (np.array(ddgs) < df_subset[df_subset['mutant'] == mt]['ddG_pred'].values[0]).sum() + 1
+
+            aas = np.array(aas)
+            ddgs = np.array(ddgs)
+            delta_logit = -(ddgs[np.where(aas == mt)[0][0]] - ddgs[np.where(aas == wt)[0][0]]) # higher is better
+
+            # # compute percentile bucket
+            # perc_value_list = [percentile_data[wt][mt][str(perc)] for perc in perc_list]
+            # perc_bucket = get_percentile_bucket_str(delta_logit, perc_list, perc_value_list)
+
+            data_to_add['rank_wt'].append(rank_wt)
+            data_to_add['rank_mt'].append(rank_mt)
+            data_to_add['delta_logit'].append(delta_logit)
+            # data_to_add['perc_bucket'].append(perc_bucket)
+
+        for key in data_to_add:
+            print(key, flush=True)
+            df[key] = data_to_add[key]
+
+        os.makedirs('./results', exist_ok=True)
+        df.to_csv(f'results/thermompnn{postfusion}.csv', index=False)
 
 
-    
-    for key in data_to_add:
-        df[key] = data_to_add[key]
-    
-    os.makedirs('./results', exist_ok=True)
-    df.to_csv('results/thermompnn.csv', index=False)
-
-    

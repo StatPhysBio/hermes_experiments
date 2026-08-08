@@ -5,7 +5,7 @@ import pandas as pd
 
 AMINOACIDS = ["A","C","D","E","F","G","H","I","K","L","M","N","P","Q","R","S","T","V","W","Y"]
 
-HERMES_MODELS = ['hermes_py_050', 'hermes_py_050_ft_casp12_perc0p5_relaxed_pred', 'hermes_py_050_ft_cdna117k_relaxed_pred', 'hermes_py_050_ft_cdna117k_ddg_st', 'hermes_py_050_ft_mega_thermompnn_ddg_st']
+HERMES_MODELS = ['hermes_py_050', 'hermes_py_050_ft_casp12_perc0p5_relaxed_pred', 'hermes_py_050_untrained_ft_mega_thermompnn_ddg_st', 'hermes_py_050_ft_cdna117k_ddg_st', 'hermes_py_050_ft_mega_thermompnn_ddg_st']
 
 PROTEINMPNN_MODELS = ['proteinmpnn_v_48_030']
 
@@ -15,12 +15,12 @@ ROSETTA_MODELS = ['rosetta']
 
 ANTIGENS = ['rsv_f', 'hmpv_f', 'ha', 'denv_e', 'sars_cov_2']
 
-COLUMNS = ['antigen', 'model', 'label', 'mutation', 'chain', 'pdb', 'rank_wt', 'rank_mt'] + [f'{aa}_pred' for aa in AMINOACIDS]
+COLUMNS = ['antigen', 'model', 'type', 'label', 'mutation', 'chain', 'pdb', 'rank_wt', 'rank_mt'] + [f'{aa}_pred' for aa in AMINOACIDS]
 
 
 def clean_hermes_df(df):
     df = df.rename(columns={f'logit_{aa}': f'{aa}_pred' for aa in AMINOACIDS})
-    df = df[COLUMNS[2:]]
+    df = df[COLUMNS[3:]]
     return df
 
 def clean_proteinmpnn_df(df):
@@ -54,19 +54,26 @@ def clean_proteinmpnn_df(df):
     for key in data_to_add:
         desired_df[key] = data_to_add[key]
     
-    desired_df = desired_df[COLUMNS[2:]]
+    desired_df = desired_df[COLUMNS[3:]]
 
     return desired_df
 
 def clean_thermompnn_df(df):
     df = df.rename(columns={f'ddG_pred_{aa}': f'{aa}_pred' for aa in AMINOACIDS})
-    df = df[COLUMNS[2:]]
+    df = df[COLUMNS[3:]]
     return df
 
 def clean_rosetta_df(df):
     df = df.rename(columns={f'score_{aa}': f'{aa}_pred' for aa in AMINOACIDS})
-    df = df[COLUMNS[2:]]
+    df = df[COLUMNS[3:]]
     return df
+
+def add_mutation_pos_or_neg(df, antigen):
+    df_base = pd.read_csv(f'./{antigen}/mutations.csv')
+    df_base = df_base.loc[:, ['mutation', 'type']]
+    if "type" in df.columns:
+        df = df.drop(columns=["type"], inplace=False)
+    return df.merge(df_base, on=['mutation'])
 
 
 if __name__ == '__main__':
@@ -81,6 +88,7 @@ if __name__ == '__main__':
             df = pd.read_csv(f'./{antigen}/results/{model}.csv')
             df = clean_hermes_df(df)
             df['model'] = model
+            df = add_mutation_pos_or_neg(df, antigen)
             if antigen_df is None:
                 antigen_df = df
             else:
@@ -90,6 +98,7 @@ if __name__ == '__main__':
             df = pd.read_csv(f'./{antigen}/results/{model}/zero_shot_predictions/mutations_all-num_seq_per_target=10-use_mt_structure=0.csv')
             df = clean_proteinmpnn_df(df)
             df['model'] = model
+            df = add_mutation_pos_or_neg(df, antigen)
             if antigen_df is None:
                 antigen_df = df
             else:
@@ -99,6 +108,7 @@ if __name__ == '__main__':
             df = pd.read_csv(f'./{antigen}/results/{model}.csv')
             df = clean_thermompnn_df(df)
             df['model'] = model
+            df = add_mutation_pos_or_neg(df, antigen)
             if antigen_df is None:
                 antigen_df = df
             else:
@@ -108,6 +118,7 @@ if __name__ == '__main__':
             df = pd.read_csv(f'./{antigen}/results/{model}.csv')
             df = clean_rosetta_df(df)
             df['model'] = model
+            df = add_mutation_pos_or_neg(df, antigen)
             if antigen_df is None:
                 antigen_df = df
             else:
@@ -115,7 +126,6 @@ if __name__ == '__main__':
 
         antigen_df['antigen'] = antigen
         antigen_df = antigen_df[COLUMNS]
-
 
         if full_df is None:
             full_df = antigen_df

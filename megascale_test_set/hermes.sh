@@ -8,8 +8,9 @@
 
 # model_version_list='hermes_py_050_untrained_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_000_untrained_ft_mega_thermompnn_ddg_st hermes_py_000_untrained_small_ft_mega_thermompnn_ddg_st'
 
-# model_version_list='hermes_py_000 hermes_py_050 hermes_py_000_ft_casp12_perc0p5_relaxed_pred hermes_py_050_ft_casp12_perc0p5_relaxed_pred hermes_py_000_ft_mega_thermompnn_ddg_st hermes_py_050_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_000_untrained_ft_mega_thermompnn_ddg_st hermes_py_000_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_000_ft_casp12_perc0p5_relaxed_pred_ft_mega_thermompnn_ddg_st hermes_py_050_ft_casp12_perc0p5_relaxed_pred_ft_mega_thermompnn_ddg_st'
-model_version_list='hermes_py_050 hermes_py_050_ft_casp12_perc0p5_relaxed_pred hermes_py_050_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_050_ft_casp12_perc0p5_relaxed_pred_ft_mega_thermompnn_ddg_st'
+model_version_list='hermes_py_000 hermes_py_050 hermes_py_000_ft_casp12_perc0p5_relaxed_pred hermes_py_050_ft_casp12_perc0p5_relaxed_pred hermes_py_000_ft_mega_thermompnn_ddg_st hermes_py_050_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_000_untrained_ft_mega_thermompnn_ddg_st hermes_py_000_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_000_ft_casp12_perc0p5_relaxed_pred_ft_mega_thermompnn_ddg_st hermes_py_050_ft_casp12_perc0p5_relaxed_pred_ft_mega_thermompnn_ddg_st'
+
+# model_version_list='hermes_py_050 hermes_py_050_ft_casp12_perc0p5_relaxed_pred hermes_py_050_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_ft_mega_thermompnn_ddg_st hermes_py_050_untrained_small_ft_mega_thermompnn_ddg_st hermes_py_050_ft_casp12_perc0p5_relaxed_pred_ft_mega_thermompnn_ddg_st'
 
 use_mt_structure='0'
 
@@ -32,12 +33,19 @@ for model_version in $model_version_list
     #                     --mutant_split_symbol"=|" \
     #                     --use_mt_structure $use_mt_structure
 
-    python -u correlations.py \
-                --model_version $model_version \
-                --normalize_by_average_prediction 1
+    # python -u correlations.py \
+    #             --model_version $model_version \
+    #             --normalize_by_average_prediction 0
 
     # python -u correlations_stratified.py \
     #             --model_version $model_version
+
+    python -u correlations_stratified_by_similarity_to_training.py \
+                --model_version $model_version
+
+    python -u correlations_stratified_by_similarity_to_training__bootstraps.py \
+                --model_version $model_version \
+                --n_bootstraps 1000
 
 done
 

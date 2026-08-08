@@ -11,7 +11,10 @@ from sklearn.metrics import f1_score, precision_score, recall_score
 
 from gridplot_per_mutation_comparison import (
     get_model_df_and_pred_column,
-    AA_TO_SIZE_BUCKET,
+)
+
+from size_performance_analysis import (
+    AA_TO_SIZE_BUCKET_LISTS
 )
 
 def paired_bootstrap_pvalue(y_true, y_pred_A, y_pred_B,
@@ -173,7 +176,10 @@ def get_keys_for_bucketing(bucketing):
     else:
         raise ValueError("bucketing must be 'reduced' or 'full'")
 
-def score_models_pairwise_significance__bucketed_by_size(model1, model2, paired_test, bucketing, pos_cutoff=0.0, **paired_test_kwargs):
+def score_models_pairwise_significance__bucketed_by_size(model1, model2, paired_test, bucketing, aa_to_size_bucket=None, pos_cutoff=0.0, **paired_test_kwargs):
+
+    if aa_to_size_bucket is None:
+        aa_to_size_bucket = next(iter(AA_TO_SIZE_BUCKET_LISTS.values()))
 
     ## get the model dfs and pred columns
     df1, _ = get_model_df_and_pred_column(model1, pos_cutoff)
@@ -195,7 +201,7 @@ def score_models_pairwise_significance__bucketed_by_size(model1, model2, paired_
 
     for i, row in merged_df.iterrows():
         ol_wt, ol_mut = row['aa_wt'], row['aa_mut']
-        bucket_wt, bucket_mt = AA_TO_SIZE_BUCKET[ol_wt], AA_TO_SIZE_BUCKET[ol_mut]
+        bucket_wt, bucket_mt = aa_to_size_bucket[ol_wt], aa_to_size_bucket[ol_mut]
 
         if bucketing == 'reduced':
             if bucket_wt == bucket_mt:
@@ -292,36 +298,34 @@ def score_models_pairwise_significance(model1, model2, paired_test, pos_cutoff=0
 
 
 def compute_pvalues__bucketed_by_size(model_pairs, paired_test, bucketing, pos_cutoff):
-
-
+    # p_values structure: {split_id: {key: {model_pair: {metric: p_value}}}}
     p_values = {}
 
-    for model1, model2 in tqdm(model_pairs):
-        model_pair_results = score_models_pairwise_significance__bucketed_by_size(model1, model2, paired_test, bucketing, pos_cutoff=pos_cutoff)
+    for split_id, aa_to_size_bucket in AA_TO_SIZE_BUCKET_LISTS.items():
+        p_values[split_id] = {}
+        for model1, model2 in tqdm(model_pairs, desc=split_id):
+            model_pair_results = score_models_pairwise_significance__bucketed_by_size(
+                model1, model2, paired_test, bucketing, aa_to_size_bucket, pos_cutoff=pos_cutoff
+            )
+            for key in model_pair_results:
+                if key not in p_values[split_id]:
+                    p_values[split_id][key] = {}
+                p_values[split_id][key][f'{model1} vs {model2}'] = {
+                    metric: model_pair_results[key][metric]['p_value']
+                    for metric in model_pair_results[key]
+                }
 
-        for key in model_pair_results:
-            if key not in p_values:
-                p_values[key] = {}
-            
-            p_values[key][f'{model1} vs {model2}'] = {
-                metric: model_pair_results[key][metric]['p_value']
-                for metric in model_pair_results[key]
-            }
-    
-    ## save the p-values in a json file
     os.makedirs('significance', exist_ok=True)
     with open(f'significance/pairwise_model_pvalues_{paired_test}__bucketed_by_size_{bucketing}.json', 'w') as f:
         json.dump(p_values, f, indent=4)
-    
+
     return p_values
 
 
-def score_models_pairwise_significance__bucketed_by_size__between_small_large_buckets(model, pos_cutoff=0.0, **test_kwargs):
+def score_models_pairwise_significance__bucketed_by_size__between_small_large_buckets(model, aa_to_size_bucket, pos_cutoff=0.0, **test_kwargs):
 
     ## get the model dfs and pred columns
     df, _ = get_model_df_and_pred_column(model, pos_cutoff)
-
-    ## merge the two dfs along [pdbid, chainid, variant]
 
     keys = [get_key('small', 'large'), get_key('large', 'small')]
 
@@ -330,7 +334,7 @@ def score_models_pairwise_significance__bucketed_by_size__between_small_large_bu
 
     for i, row in df.iterrows():
         ol_wt, ol_mut = row['aa_wt'], row['aa_mut']
-        bucket_wt, bucket_mt = AA_TO_SIZE_BUCKET[ol_wt], AA_TO_SIZE_BUCKET[ol_mut]
+        bucket_wt, bucket_mt = aa_to_size_bucket[ol_wt], aa_to_size_bucket[ol_mut]
 
         key = get_key(bucket_wt, bucket_mt)
         if key not in keys:
@@ -362,22 +366,45 @@ def score_models_pairwise_significance__bucketed_by_size__between_small_large_bu
     return results
 
 def compute_pvalues__bucketed_by_size__between_small_large_buckets(models, pos_cutoff):
-
+    # p_values structure: {split_id: {model: {metric: p_value}}}
     p_values = {}
 
-    for model in tqdm(models):
-        model_results = score_models_pairwise_significance__bucketed_by_size__between_small_large_buckets(model, pos_cutoff=pos_cutoff)
+    for split_id, aa_to_size_bucket in AA_TO_SIZE_BUCKET_LISTS.items():
+        p_values[split_id] = {}
+        for model in tqdm(models, desc=split_id):
+            model_results = score_models_pairwise_significance__bucketed_by_size__between_small_large_buckets(
+                model, aa_to_size_bucket, pos_cutoff=pos_cutoff
+            )
+            p_values[split_id][model] = {
+                metric: model_results[metric]['p_value']
+                for metric in model_results
+            }
 
-        p_values[model] = {
-            metric: model_results[metric]['p_value']
-            for metric in model_results
-        }
-    
     ## save the p-values in a json file
     os.makedirs('significance', exist_ok=True)
     with open(f'significance/model_pvalues__bucketed_by_size__between_small_large_buckets.json', 'w') as f:
         json.dump(p_values, f, indent=4)
-    
+
+    return p_values
+
+
+def do_multiple_testing_correction__between_small_large_buckets(p_values):
+    """Holm-Bonferroni correction across all (split_id × model) pairs for each metric.
+    Input/output: {split_id: {model: {metric: p_value, ..., metric+'_corrected': ...}}}
+    """
+    from statsmodels.stats.multitest import multipletests
+    split_ids = list(p_values.keys())
+    models_list = list(p_values[split_ids[0]].keys())
+    for metric in ['precision', 'recall', 'F1-score']:
+        all_pvals = []
+        all_keys = []
+        for split_id in split_ids:
+            for model in models_list:
+                all_pvals.append(p_values[split_id][model][metric])
+                all_keys.append((split_id, model))
+        _, pvals_corrected, _, _ = multipletests(all_pvals, alpha=0.05, method='holm')
+        for i, (split_id, model) in enumerate(all_keys):
+            p_values[split_id][model][metric + '_corrected'] = pvals_corrected[i]
     return p_values
 
 
@@ -385,8 +412,12 @@ def plot_p_values_heatmap__bucketed_by_size__between_small_large_buckets(models)
 
     with open(f'significance/model_pvalues__bucketed_by_size__between_small_large_buckets.json', 'r') as f:
         p_values = json.load(f)
-    
-    p_values = do_multiple_teasting_correction_per_metric(p_values)
+
+    p_values = do_multiple_testing_correction__between_small_large_buckets(p_values)
+
+    split_ids = list(p_values.keys())
+    n_splits = len(split_ids)
+    metrics = ['precision', 'recall', 'F1-score']
 
     # thresholds
     alpha_low = 0.01
@@ -400,60 +431,82 @@ def plot_p_values_heatmap__bucketed_by_size__between_small_large_buckets(models)
     bounds = [-0.5, 0.5, 1.5, 2.5]
     norm = BoundaryNorm(bounds, cmap.N)
 
-    ## horizontal
+    fontsize = 16
 
-    plt.figure(figsize=(len(models) * 1.3, 3 * 2.0))
+    def _build_matrices(split_id):
+        p_value_matrix = np.full((len(metrics), len(models)), np.nan)
+        for m_idx, metric in enumerate(metrics):
+            for model_idx, model in enumerate(models):
+                p_value_matrix[m_idx, model_idx] = p_values[split_id][model][metric + '_corrected']
+        levels = np.zeros_like(p_value_matrix, dtype=float)
+        levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
+        levels[p_value_matrix < alpha_low] = 2
+        levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
+        return p_value_matrix, levels
 
-    ## heatmap where columns are models, rows are metrics
+    ## horizontal: n_splits rows, each row = heatmap(rows=metrics, cols=models)
+    fig, axs = plt.subplots(n_splits, 1,
+                            figsize=(len(models) * 1.5, n_splits * len(metrics) * 1.2 + 1.0),
+                            constrained_layout=True)
+    if n_splits == 1:
+        axs = [axs]
 
-    p_value_matrix = np.full((3, len(models)), np.nan)
-    for m_idx, metric in enumerate(['precision', 'recall', 'F1-score']):
-        for model_idx, model in enumerate(models):
-            p_value = p_values[model][metric + '_corrected']
-            p_value_matrix[m_idx, model_idx] = p_value
-    # create discrete level matrix
-    levels = np.zeros_like(p_value_matrix, dtype=float)
-    levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
-    levels[p_value_matrix < alpha_low] = 2
-    levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
+    for row_idx, split_id in enumerate(split_ids):
+        ax = axs[row_idx]
+        p_value_matrix, levels = _build_matrices(split_id)
+        sns.heatmap(
+            levels,
+            xticklabels=[MODEL_TO_PRETTY_NAME[m] for m in models],
+            yticklabels=metrics,
+            annot=p_value_matrix,
+            fmt=".3f",
+            cmap=cmap,
+            norm=norm,
+            cbar=False,
+            annot_kws={"size": fontsize},
+            ax=ax,
+        )
+        # ax.set_title(split_id, fontsize=fontsize + 2)
+        ax.tick_params(axis='x', rotation=60, labelsize=fontsize)
+        ax.tick_params(axis='y', rotation=0, labelsize=fontsize)
+        for label in ax.get_xticklabels():
+            label.set_ha('right')
 
-    sns.heatmap(
-        levels,
-        xticklabels=[MODEL_TO_PRETTY_NAME[m] for m in models],
-        yticklabels=['precision', 'recall', 'F1-score'],
-        annot=p_value_matrix,
-        fmt=".3f",
-        cmap=cmap,
-        norm=norm,
-        cbar=False,
-        annot_kws={"size": 16},
-    )
-    plt.xticks(rotation=60, ha='right', fontsize=16)
-    plt.yticks(rotation=0, fontsize=16)
-    plt.title('p-values for difference between\nsmall->large and large->small variants', fontsize=19)
-    plt.tight_layout()
+    fig.suptitle('p-values for difference between\nsmall→large and large→small variants', fontsize=fontsize + 6)
     plt.savefig(f'significance/pvalues__bucketed_by_size__between_small_large_buckets.png', dpi=300)
     plt.savefig(f'significance/pvalues__bucketed_by_size__between_small_large_buckets.pdf', dpi=300)
     plt.close()
 
-    ## vertical
+    ## vertical: n_splits columns, each column = heatmap(rows=models, cols=metrics)
+    fig, axs = plt.subplots(1, n_splits,
+                            figsize=(n_splits * len(metrics) * 1.4, len(models) * 1.1),
+                            constrained_layout=True)
+    if n_splits == 1:
+        axs = [axs]
 
-    plt.figure(figsize=(3 * 2.0, len(models) * 1.3))
-    sns.heatmap(
-        levels.T,
-        yticklabels=[MODEL_TO_PRETTY_NAME[m] for m in models],
-        xticklabels=['precision', 'recall', 'F1-score'],
-        annot=p_value_matrix.T,
-        fmt=".3f",
-        cmap=cmap,
-        norm=norm,
-        cbar=False,
-        annot_kws={"size": 16},
-    )
-    plt.yticks(rotation=0, fontsize=16)
-    plt.xticks(rotation=60, ha='right', fontsize=16)
-    plt.title('p-values\nsmall->large\nvs.\nlarge->small', fontsize=19)
-    plt.tight_layout()
+    for col_idx, split_id in enumerate(split_ids):
+        ax = axs[col_idx]
+        p_value_matrix, levels = _build_matrices(split_id)
+        yticklabels = [MODEL_TO_PRETTY_NAME[m] for m in models] if col_idx == 0 else []
+        sns.heatmap(
+            levels.T,
+            yticklabels=yticklabels,
+            xticklabels=metrics,
+            annot=p_value_matrix.T,
+            fmt=".3f",
+            cmap=cmap,
+            norm=norm,
+            cbar=False,
+            annot_kws={"size": fontsize},
+            ax=ax,
+        )
+        # ax.set_title(split_id, fontsize=fontsize + 2)
+        ax.tick_params(axis='y', rotation=0, labelsize=fontsize)
+        ax.tick_params(axis='x', rotation=60, labelsize=fontsize)
+        for label in ax.get_xticklabels():
+            label.set_ha('right')
+
+    fig.suptitle('p-values\nsmall→large vs. large→small', fontsize=fontsize + 4)
     plt.savefig(f'significance/pvalues__bucketed_by_size__between_small_large_buckets__vertical.png', dpi=300)
     plt.savefig(f'significance/pvalues__bucketed_by_size__between_small_large_buckets__vertical.pdf', dpi=300)
     plt.close()
@@ -480,16 +533,16 @@ def compute_pvalues(model_pairs, paired_test, pos_cutoff):
     return p_values
 
 
-def do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values):
-    # do multiple testing correction (Holm-Bonferroni) for each metric separately
+def do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values_for_split):
+    """Holm-Bonferroni correction for {key: {model_pair: {metric: p_value}}} (single split)."""
     from statsmodels.stats.multitest import multipletests
-    for key in p_values:
+    for key in p_values_for_split:
         for metric in ['precision', 'recall', 'F1-score']:
-            pvals = [p_values[key][model_pair][metric] for model_pair in p_values[key]]
+            pvals = [p_values_for_split[key][model_pair][metric] for model_pair in p_values_for_split[key]]
             _, pvals_corrected, _, _ = multipletests(pvals, alpha=0.05, method='holm')
-            for i, model_pair in enumerate(p_values[key].keys()):
-                p_values[key][model_pair][metric + '_corrected'] = pvals_corrected[i]
-    return p_values
+            for i, model_pair in enumerate(p_values_for_split[key].keys()):
+                p_values_for_split[key][model_pair][metric + '_corrected'] = pvals_corrected[i]
+    return p_values_for_split
 
 def do_multiple_teasting_correction_per_metric(p_values):
     # do multiple testing correction (Holm-Bonferroni) for each metric separately
@@ -505,15 +558,12 @@ def do_multiple_teasting_correction_per_metric(p_values):
 def plot_p_values_heatmap__bucketed_by_size(models, paired_test, bucketing):
 
     with open(f'significance/pairwise_model_pvalues_{paired_test}__bucketed_by_size_{bucketing}.json', 'r') as f:
-        p_values = json.load(f)
-    
-    p_values = do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values)
+        all_p_values = json.load(f)
 
     # thresholds
     alpha_low = 0.01
     alpha_high = 0.05
 
-    # Build a 3-color colormap (grey, yellow, green)
     cmap = ListedColormap(["lightgrey", "gold", "mediumseagreen"])
 
     from matplotlib.colors import BoundaryNorm
@@ -522,87 +572,79 @@ def plot_p_values_heatmap__bucketed_by_size(models, paired_test, bucketing):
     norm = BoundaryNorm(bounds, cmap.N)
 
     keys = get_keys_for_bucketing(bucketing)
-
     fontsize = 19
 
-    for metric in ['precision', 'recall', 'F1-score']:
+    for split_id, p_values in all_p_values.items():
+        p_values = do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values)
 
-        ncols = 3
-        nrows = len(keys) // ncols
-        colsize = 1.0
-        rowsize = 1.2 if nrows == 1 else 1.0
-        fig, axs = plt.subplots(nrows,
-                                ncols,
-                                figsize=((len(models) * colsize) * ncols, (len(models) * rowsize) * nrows),
-                                sharex=True,
-                                sharey=True,
-                                constrained_layout=True,
-                                gridspec_kw={'hspace': 0.08, 'wspace': 0.07})
-        axs = axs.flatten()
+        for metric in ['precision', 'recall', 'F1-score']:
 
-        for i, key in enumerate(keys):
-            ax = axs[i]
-            p_value_matrix = np.full((len(models), len(models)), np.nan)
-            for m1_idx, model1 in enumerate(models):
-                for m2_idx, model2 in enumerate(models):
-                    if m1_idx < m2_idx:
-                        p_value = p_values[key][f'{model1} vs {model2}'][metric + '_corrected']
-                        p_value_matrix[m2_idx, m1_idx] = p_value
+            ncols = 3
+            nrows = len(keys) // ncols
+            colsize = 1.0
+            rowsize = 1.2 if nrows == 1 else 1.0
+            fig, axs = plt.subplots(nrows,
+                                    ncols,
+                                    figsize=((len(models) * colsize) * ncols, (len(models) * rowsize) * nrows),
+                                    sharex=True,
+                                    sharey=True,
+                                    constrained_layout=True,
+                                    gridspec_kw={'hspace': 0.08, 'wspace': 0.07})
+            axs = axs.flatten()
 
-            # mask out the topmost row and rightmost column
-            p_value_matrix = p_value_matrix[1:, :-1]
+            for i, key in enumerate(keys):
+                ax = axs[i]
+                p_value_matrix = np.full((len(models), len(models)), np.nan)
+                for m1_idx, model1 in enumerate(models):
+                    for m2_idx, model2 in enumerate(models):
+                        if m1_idx < m2_idx:
+                            p_value = p_values[key][f'{model1} vs {model2}'][metric + '_corrected']
+                            p_value_matrix[m2_idx, m1_idx] = p_value
 
-            # corresponding subset of model names
-            display_models_row = models[1:]
-            display_models_col = models[:-1]
+                p_value_matrix = p_value_matrix[1:, :-1]
+                display_models_row = models[1:]
+                display_models_col = models[:-1]
 
-            # create discrete level matrix
-            levels = np.zeros_like(p_value_matrix, dtype=float)
-            levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
-            levels[p_value_matrix < alpha_low] = 2
-            levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
+                levels = np.zeros_like(p_value_matrix, dtype=float)
+                levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
+                levels[p_value_matrix < alpha_low] = 2
+                levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
 
-            sns.heatmap(
-                levels,
-                xticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_col],
-                yticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_row],
-                annot=p_value_matrix,
-                fmt=".3f",
-                cmap=cmap,
-                norm=norm,
-                cbar=False,
-                annot_kws={"size": fontsize - 3},
-                ax=ax
-            )
-            
-            ax.set_title(f'{key}', fontsize=fontsize)
-            ax.tick_params(axis='x', rotation=60, labelsize=fontsize-2)
-            ax.tick_params(axis='y', rotation=0, labelsize=fontsize-2)
+                sns.heatmap(
+                    levels,
+                    xticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_col],
+                    yticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_row],
+                    annot=p_value_matrix,
+                    fmt=".3f",
+                    cmap=cmap,
+                    norm=norm,
+                    cbar=False,
+                    annot_kws={"size": fontsize - 3},
+                    ax=ax
+                )
 
-            for label in ax.get_xticklabels():
-                label.set_ha('right')
+                ax.set_title(f'{key}', fontsize=fontsize)
+                ax.tick_params(axis='x', rotation=60, labelsize=fontsize-2)
+                ax.tick_params(axis='y', rotation=0, labelsize=fontsize-2)
 
-        
-        # adjust subplots to put the metric in there
-        plt.suptitle(f'{metric}', fontsize=fontsize+3)
+                for label in ax.get_xticklabels():
+                    label.set_ha('right')
 
-        plt.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_size{bucketing}_{metric}.png', dpi=300)
-        plt.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_size{bucketing}_{metric}.pdf', dpi=300)
-        plt.close()
+            fig.suptitle(f'{metric}', fontsize=fontsize+3)
+            fig.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_size{bucketing}_{metric}__{split_id}.png', dpi=300)
+            fig.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_size{bucketing}_{metric}__{split_id}.pdf', dpi=300)
+            plt.close()
 
 
 def plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_in_one_figure(models, paired_test):
 
     with open(f'significance/pairwise_model_pvalues_{paired_test}__bucketed_by_size_reduced.json', 'r') as f:
-        p_values = json.load(f)
-    
-    p_values = do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values)
+        all_p_values = json.load(f)
 
     # thresholds
     alpha_low = 0.01
     alpha_high = 0.05
 
-    # Build a 3-color colormap (grey, yellow, green)
     cmap = ListedColormap(["lightgrey", "gold", "mediumseagreen"])
 
     from matplotlib.colors import BoundaryNorm
@@ -611,15 +653,175 @@ def plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_in_one_figure(mo
     norm = BoundaryNorm(bounds, cmap.N)
 
     keys = get_keys_for_bucketing('reduced')
-
     metrics = ['precision', 'recall', 'F1-score']
-
     fontsize = 22
-
     ncols = len(keys)
     nrows = len(metrics)
     colsize = 1.0
     rowsize = 1.0
+
+    for split_id, p_values in all_p_values.items():
+        p_values = do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values)
+
+        fig, axs = plt.subplots(nrows,
+                                ncols,
+                                figsize=((len(models) * colsize) * ncols, (len(models) * rowsize) * nrows),
+                                sharex=True,
+                                sharey=True,
+                                constrained_layout=False)
+
+        for row, metric in enumerate(metrics):
+            for col, key in enumerate(keys):
+                ax = axs[row, col]
+                p_value_matrix = np.full((len(models), len(models)), np.nan)
+                for m1_idx, model1 in enumerate(models):
+                    for m2_idx, model2 in enumerate(models):
+                        if m1_idx < m2_idx:
+                            p_value = p_values[key][f'{model1} vs {model2}'][metric + '_corrected']
+                            p_value_matrix[m2_idx, m1_idx] = p_value
+
+                p_value_matrix = p_value_matrix[1:, :-1]
+                display_models_row = models[1:]
+                display_models_col = models[:-1]
+
+                levels = np.zeros_like(p_value_matrix, dtype=float)
+                levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
+                levels[p_value_matrix < alpha_low] = 2
+                levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
+
+                sns.heatmap(
+                    levels,
+                    xticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_col],
+                    yticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_row],
+                    annot=p_value_matrix,
+                    fmt=".2f",
+                    cmap=cmap,
+                    norm=norm,
+                    cbar=False,
+                    annot_kws={"size": fontsize - 3},
+                    ax=ax
+                )
+
+                ax.set_title(f'{key}', fontsize=fontsize+4)
+                ax.tick_params(axis='x', rotation=60, labelsize=fontsize-2)
+                ax.tick_params(axis='y', rotation=0, labelsize=fontsize-2)
+
+                for label in ax.get_xticklabels():
+                    label.set_ha('right')
+
+        plt.tight_layout()
+        plt.subplots_adjust(top=0.94, hspace=0.25, wspace=0.10)
+
+        fig.canvas.draw()
+        bboxes = np.array([ax.get_position().bounds for ax in axs.ravel()])
+        bboxes = bboxes.reshape(nrows, ncols, 4)
+
+        for i, title in enumerate(metrics):
+            row_boxes = bboxes[i, :, :]
+            y_top = np.max(row_boxes[:, 1] + row_boxes[:, 3])
+            x_center = np.mean(row_boxes[:, 0] + row_boxes[:, 2] / 2)
+
+            offset = 0.025
+            if y_top + offset > 0.98:
+                offset = 0.98 - y_top - 0.005
+
+            fig.text(
+                x_center, y_top + offset, title,
+                ha='center', va='bottom',
+                fontsize=fontsize + 9, fontweight='bold'
+            )
+
+        fig.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_sizereduced_precision_recall_f1__{split_id}.png', dpi=300)
+        fig.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_sizereduced_precision_recall_f1__{split_id}.pdf', dpi=300)
+        plt.close()
+
+
+# Geometry of the three sub-regions each heatmap cell is split into, expressed in
+# unit-cell coordinates (u to the right, v downwards from the top-left corner).
+# 'top' is an upside-down triangle spanning the whole top edge, with its apex at
+# depth 2/3; the vertical segment from that apex to the bottom edge splits what is
+# left into two mirror-image quadrilaterals. All three regions have area exactly 1/3.
+# 'text' is where the label goes: the centroid of the region for the top one, and the
+# centroids of the bottom two nudged a little towards the middle of the cell so that
+# labels of horizontally adjacent cells do not crowd each other.
+CELL_REGION_GEOMETRY = {
+    'top':   dict(poly=[(0.0, 0.0), (1.0, 0.0), (0.5, 2/3)],
+                  text=(0.5, 2/9)),
+    'left':  dict(poly=[(0.0, 0.0), (0.5, 2/3), (0.5, 1.0), (0.0, 1.0)],
+                  text=(0.25, 0.70)),
+    'right': dict(poly=[(1.0, 0.0), (0.5, 2/3), (0.5, 1.0), (1.0, 1.0)],
+                  text=(0.75, 0.70)),
+}
+CELL_REGION_ORDER = ['top', 'left', 'right']
+
+
+def _draw_split_cell(ax, row, col, levels, p_values, cmap, norm, fontsize,
+                     regions=CELL_REGION_ORDER, edgecolor='white', linewidth=1.5):
+    """Draw one heatmap cell of the (row, col) position, split into len(regions) regions.
+
+    `levels` and `p_values` are dicts {region_name: value}. Assumes the axis is in
+    heatmap coordinates (x in [0, ncols], y in [0, nrows] with the y-axis inverted).
+    """
+    from matplotlib.patches import Polygon
+
+    for region in regions:
+        level, p_value = levels[region], p_values[region]
+        if level is None or np.isnan(level):
+            continue
+
+        geom = CELL_REGION_GEOMETRY[region]
+        verts = [(col + u, row + v) for u, v in geom['poly']]
+        ax.add_patch(Polygon(verts, closed=True,
+                             facecolor=cmap(norm(level)),
+                             edgecolor=edgecolor, linewidth=linewidth,
+                             zorder=1))
+
+        u, v = geom['text']
+        ax.text(col + u, row + v, f'{p_value:.2f}',
+                ha='center', va='center', zorder=2,
+                fontsize=fontsize,
+                color='white' if level == 2 else 'black')
+
+
+def plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_and_splits_in_one_figure(models, paired_test):
+    """Same layout as ..._all_metrics_in_one_figure, but the three splits are collapsed
+    into a single figure: every cell is cut into three equal-area regions (one
+    upside-down triangle on top, two mirror-image quadrilaterals below), one per split."""
+
+    with open(f'significance/pairwise_model_pvalues_{paired_test}__bucketed_by_size_reduced.json', 'r') as f:
+        all_p_values = json.load(f)
+
+    # thresholds
+    alpha_low = 0.01
+    alpha_high = 0.05
+
+    cmap = ListedColormap(["lightgrey", "gold", "mediumseagreen"])
+
+    from matplotlib.colors import BoundaryNorm
+
+    bounds = [-0.5, 0.5, 1.5, 2.5]
+    norm = BoundaryNorm(bounds, cmap.N)
+
+    split_ids = list(all_p_values.keys())
+    assert len(split_ids) == len(CELL_REGION_ORDER), \
+        f'expected {len(CELL_REGION_ORDER)} splits, got {split_ids}'
+
+    # multiple-testing correction is still done independently within each split
+    corrected = {split_id: do_multiple_teasting_correction_per_metric__bucketed_by_size(p_values)
+                 for split_id, p_values in all_p_values.items()}
+
+    keys = get_keys_for_bucketing('reduced')
+    metrics = ['precision', 'recall', 'F1-score']
+    fontsize = 36
+    annot_fontsize = 17  # kept small on purpose: three p-values have to fit in one cell
+    ncols = len(keys)
+    nrows = len(metrics)
+    colsize = 1.8
+    rowsize = 1.8
+
+    display_models_row = models[1:]
+    display_models_col = models[:-1]
+    n_cells = len(models) - 1
 
     fig, axs = plt.subplots(nrows,
                             ncols,
@@ -631,53 +833,57 @@ def plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_in_one_figure(mo
     for row, metric in enumerate(metrics):
         for col, key in enumerate(keys):
             ax = axs[row, col]
-            p_value_matrix = np.full((len(models), len(models)), np.nan)
-            for m1_idx, model1 in enumerate(models):
-                for m2_idx, model2 in enumerate(models):
-                    if m1_idx < m2_idx:
-                        p_value = p_values[key][f'{model1} vs {model2}'][metric + '_corrected']
-                        p_value_matrix[m2_idx, m1_idx] = p_value
 
-            # mask out the topmost row and rightmost column
-            p_value_matrix = p_value_matrix[1:, :-1]
+            # one (n-1, n-1) matrix of p-values per split
+            p_value_matrices = {}
+            level_matrices = {}
+            for split_id in split_ids:
+                p_value_matrix = np.full((len(models), len(models)), np.nan)
+                for m1_idx, model1 in enumerate(models):
+                    for m2_idx, model2 in enumerate(models):
+                        if m1_idx < m2_idx:
+                            p_value = corrected[split_id][key][f'{model1} vs {model2}'][metric + '_corrected']
+                            p_value_matrix[m2_idx, m1_idx] = p_value
 
-            # corresponding subset of model names
-            display_models_row = models[1:]
-            display_models_col = models[:-1]
+                p_value_matrix = p_value_matrix[1:, :-1]
 
-            # create discrete level matrix
-            levels = np.zeros_like(p_value_matrix, dtype=float)
-            levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
-            levels[p_value_matrix < alpha_low] = 2
-            levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
+                levels = np.zeros_like(p_value_matrix, dtype=float)
+                levels[(p_value_matrix < alpha_high) & (p_value_matrix >= alpha_low)] = 1
+                levels[p_value_matrix < alpha_low] = 2
+                levels = np.where(np.isnan(p_value_matrix), np.nan, levels)
 
-            sns.heatmap(
-                levels,
-                xticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_col],
-                yticklabels=[MODEL_TO_PRETTY_NAME[m] for m in display_models_row],
-                annot=p_value_matrix,
-                fmt=".2f",
-                cmap=cmap,
-                norm=norm,
-                cbar=False,
-                annot_kws={"size": fontsize - 3},
-                ax=ax
-            )
-            
-            ax.set_title(f'{key}', fontsize=fontsize+4)
-            ax.tick_params(axis='x', rotation=60, labelsize=fontsize-2)
-            ax.tick_params(axis='y', rotation=0, labelsize=fontsize-2)
+                p_value_matrices[split_id] = p_value_matrix
+                level_matrices[split_id] = levels
+
+            for i in range(n_cells):
+                for j in range(n_cells):
+                    _draw_split_cell(
+                        ax, i, j,
+                        levels={region: level_matrices[split_id][i, j]
+                                for region, split_id in zip(CELL_REGION_ORDER, split_ids)},
+                        p_values={region: p_value_matrices[split_id][i, j]
+                                  for region, split_id in zip(CELL_REGION_ORDER, split_ids)},
+                        cmap=cmap, norm=norm, fontsize=annot_fontsize,
+                    )
+
+            ax.set_xlim(0, n_cells)
+            ax.set_ylim(n_cells, 0)  # inverted, like a heatmap
+            ax.set_xticks(np.arange(n_cells) + 0.5)
+            ax.set_yticks(np.arange(n_cells) + 0.5)
+            ax.set_xticklabels([MODEL_TO_PRETTY_NAME[m] for m in display_models_col])
+            ax.set_yticklabels([MODEL_TO_PRETTY_NAME[m] for m in display_models_row])
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+
+            ax.set_title(f'{key}', fontsize=fontsize+7)
+            ax.tick_params(axis='x', rotation=60, labelsize=fontsize-1)
+            ax.tick_params(axis='y', rotation=0, labelsize=fontsize-1)
 
             for label in ax.get_xticklabels():
                 label.set_ha('right')
-    
+
     plt.tight_layout()
-    
-    plt.subplots_adjust(
-        top=0.94,
-        hspace=0.25,
-        wspace=0.10
-    )
+    plt.subplots_adjust(top=0.94, hspace=0.25, wspace=0.10)
 
     fig.canvas.draw()
     bboxes = np.array([ax.get_position().bounds for ax in axs.ravel()])
@@ -688,21 +894,19 @@ def plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_in_one_figure(mo
         y_top = np.max(row_boxes[:, 1] + row_boxes[:, 3])
         x_center = np.mean(row_boxes[:, 0] + row_boxes[:, 2] / 2)
 
-        # safe offset: smaller for top row, so it never exceeds 1.0
         offset = 0.025
         if y_top + offset > 0.98:
-            offset = 0.98 - y_top - 0.005  # keep it inside bounds
+            offset = 0.98 - y_top - 0.005
 
         fig.text(
             x_center, y_top + offset, title,
             ha='center', va='bottom',
-            fontsize=fontsize + 9, fontweight='bold'
+            fontsize=fontsize + 12, fontweight='bold'
         )
 
-    plt.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_sizereduced_precision_recall_f1.png', dpi=300)
-    plt.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_sizereduced_precision_recall_f1.pdf', dpi=300)
+    fig.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_sizereduced_precision_recall_f1__all_splits.png', dpi=300)
+    fig.savefig(f'significance/pairwise_pvalues_{paired_test}_bucketed_by_sizereduced_precision_recall_f1__all_splits.pdf', dpi=300)
     plt.close()
-
 
 
 def plot_p_values_heatmap(models, paired_test):
@@ -775,6 +979,13 @@ def plot_p_values_heatmap(models, paired_test):
 
 
 
+SPLIT_TO_PRETTY_NAME = {
+    'tertiles': 'tertiles',
+    'tertiles_diff_boundary_1': 'tertiles,\nshifted\nboundary',
+    'large_difference': 'large\ndifference',
+}
+
+
 MODEL_TO_PRETTY_NAME = {
     'thermompnn': 'ThermoMPNN\n(+ Megascale)',
 
@@ -807,7 +1018,7 @@ if __name__ == '__main__':
     models = ['hermes_py_050', 'hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0', 'hermes_py_050_ft_casp12_perc0p5_relaxed_pred', 'proteinmpnn_v_48_030', 'hermes_py_050_untrained_ft_mega_thermompnn_ddg_st', 'hermes_py_050_ft_mega_thermompnn_ddg_st', 'thermompnn']
     model_pairs = list(combinations(models, 2))
 
-    # # compute the p-values and save to json
+    # # # compute the p-values and save to json
     # compute_pvalues__bucketed_by_size__between_small_large_buckets(models, pos_cutoff)
 
     # plot heatmap of p-values
@@ -816,17 +1027,16 @@ if __name__ == '__main__':
     # # compute the p-values and save to json
     # compute_pvalues(model_pairs, paired_test, pos_cutoff)
 
-    # plot heatmap of p-values
-    plot_p_values_heatmap(models, paired_test)
+    # # plot heatmap of p-values
+    # plot_p_values_heatmap(models, paired_test)
 
-    # for bucketing in ['reduced', 'full']:
+    # compute the p-values for 'reduced' bucketing and save to json
+    compute_pvalues__bucketed_by_size(model_pairs, paired_test, 'reduced', pos_cutoff)
 
-    #     # compute the p-values and save to json
-    #     compute_pvalues__bucketed_by_size(model_pairs, paired_test, bucketing, pos_cutoff)
-        
-    #     # plot heatmap of p-values
-    #     plot_p_values_heatmap__bucketed_by_size(models, paired_test, bucketing)
-
+    # plot one figure per split
     plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_in_one_figure(models, paired_test)
+
+    # plot all splits in a single figure, with every cell split into three regions
+    plot_p_values_heatmap__bucketed_by_size_reduced_all_metrics_and_splits_in_one_figure(models, paired_test)
 
 

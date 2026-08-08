@@ -1,5 +1,4 @@
-label,mutation,chain,pdb
-Universal-HA,H355W,A,7VDF
-Universal-HA,K380I,A,7VDF
-Universal-HA,E432I,A,7VDF
-
+label,mutation,chain,pdb,type,has_struc_neigh_in_label
+Universal-HA,H355W,A,7VDF,positive,0
+Universal-HA,K380I,A,7VDF,positive,1
+Universal-HA,E432I,A,7VDF,positive,1

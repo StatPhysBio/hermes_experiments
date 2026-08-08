@@ -21,6 +21,7 @@ from utils import get_model_json_results
 
 
 def make_radial_plot(
+        strata: list,
         models_in_order: list,
         model_to_stratum_to_metrics: dict,
         metrics: list,
@@ -33,13 +34,14 @@ def make_radial_plot(
         fontsize: int = 20
 ):
     
-    strata = ['surface', 'core']
-    
     nrows = len(models_in_order) // ncols + 1
     num_leftover_axes = ncols - (len(models_in_order) % ncols)
     fig, axs = plt.subplots(nrows=nrows, ncols=ncols, figsize=(ncols*colsize, nrows*rowsize), sharex=True, sharey=True, subplot_kw=dict(polar=True))
 
     for i, model in enumerate(models_in_order):
+
+        base_color = MODEL_TO_COLOR[model]
+        colors = [lighten_color(base_color), darken_color(base_color)]
 
         num_metrics = len(metrics)
         angles = np.linspace(0, 2 * np.pi, num_metrics, endpoint=False)
@@ -58,7 +60,7 @@ def make_radial_plot(
 
         # ax.set_title(dataset, fontsize=18)
 
-        for stratum in strata:
+        for stratum, color in zip(strata, colors):
 
             values = [model_to_stratum_to_metrics[model][stratum][metric] for metric in metrics]
             values += values[:1]
@@ -66,8 +68,8 @@ def make_radial_plot(
             alpha_border = 0.75
             alpha_fill = 0.075
 
-            ax.plot(angles, values, marker=MODEL_TO_MARKER[model], ms=10, color=model_and_stratum_to_color(model, stratum), linewidth=2, alpha=alpha_border) #, ls='')
-            ax.fill(angles, values, alpha=alpha_fill, color=model_and_stratum_to_color(model, stratum))
+            ax.plot(angles, values, marker=MODEL_TO_MARKER[model], ms=10, color=color, linewidth=2, alpha=alpha_border) #, ls='')
+            ax.fill(angles, values, alpha=alpha_fill, color=color)
 
         ax.set_yticklabels([])
         # ax.tick_params(axis='y', which='both', labelsize=12)
@@ -103,7 +105,7 @@ def make_radial_plot(
                 else:
                     ha = 'right'
                 shift = 0.12
-                ax.text(angle - shift, value + shift, f'{value:.2f}', ha='center', va='center', fontsize=fontsize-1, color=model_and_stratum_to_color(model, stratum))
+                ax.text(angle - shift, value + shift, f'{value:.2f}', ha='center', va='center', fontsize=fontsize-1, color=colors[strata.index(stratum)])
         
         if show_worst:
             for angle, value, stratum in zip(angles[:-1], worst_values, worst_strata):
@@ -113,7 +115,7 @@ def make_radial_plot(
                 else:
                     ha = 'right'
                 shift = 0.12
-                ax.text(angle, max(0, value - shift), f'{value:.2f}', ha='center', va='center', fontsize=fontsize-4, color=model_and_stratum_to_color(model, stratum))
+                ax.text(angle, max(0, value - shift), f'{value:.2f}', ha='center', va='center', fontsize=fontsize-4, color=colors[strata.index(stratum)])
 
         ax.set_xticks(angles[:-1])
         ax.set_xticklabels(metrics, fontsize=fontsize)
@@ -140,12 +142,14 @@ def make_radial_plot(
         Line2D([0], [0], color="none"),
         Line2D([0], [0], color="none")
     ]
-    labels = ["lighter color: surface", "darker color: core"]
+    labels = [f"lighter color: {strata[0]} | {int(model_to_stratum_to_metrics[model][strata[0]]['prop_stabilizing'] * 100)}% stabilizing", f"darker color: {strata[1]} | {int(model_to_stratum_to_metrics[model][strata[1]]['prop_stabilizing'] * 100)}% stabilizing"]
     fig.legend(handles, labels, handlelength=0, handletextpad=0, loc='upper left', fontsize=fontsize-1, bbox_to_anchor=(0.40, 0.11), ncol=1, frameon=False)
 
     # turn off leftover axes
     for i in range(len(models_in_order)+1, len(models_in_order) - num_leftover_axes + 1, -1):
         axs.flatten()[i].set_visible(False)
+    
+    plt.suptitle('Megascale Test Set', fontweight='bold', fontsize=fontsize+4)
 
     plt.tight_layout()
     plt.subplots_adjust(wspace=0.50)
@@ -154,6 +158,7 @@ def make_radial_plot(
     plt.savefig(filepath + '.png', bbox_inches='tight')
     plt.savefig(filepath + '.pdf', bbox_inches='tight')
     plt.show()
+
 
 
 metrics = ['pearsonr', 'spearmanr', 'accuracy', 'auroc', 'precision', 'recall', 'f1-score']
@@ -230,16 +235,6 @@ def darken_color(color, factor=0.5):
 def lighten_color(color, factor=0.2):
     return tuple(c + (1 - c) * factor for c in color)
 
-def model_and_stratum_to_color(model, stratum):
-
-    color = MODEL_TO_COLOR[model]
-
-    if stratum == 'core':
-        color = darken_color(color)
-    elif stratum == 'surface':
-        color = lighten_color(color)
-    
-    return color
 
 MODEL_TO_MARKER = {
     'stability_oracle': 'P',
@@ -292,48 +287,61 @@ MODEL_TO_PRETTY_NAME = {
 
 os.makedirs('plots', exist_ok=True)
 
-strata = ['surface', 'core']
-
-
-for with_noise in [True]: # , False]:
-
-    noise_proteinmpnn = '030' if with_noise else '002'
-    noise_hermes = '050' if with_noise else '000'
-
-    models = [f'proteinmpnn_v_48_{noise_proteinmpnn}', f'hermes_py_{noise_hermes}', f'hermes_py_{noise_hermes}__relaxed_nrep1_ens1_nowt_side12_bb0', f'hermes_py_{noise_hermes}_ft_casp12_perc0p5_relaxed_pred']
-
-    models += ['thermompnn', f'hermes_py_{noise_hermes}_untrained_ft_mega_thermompnn_ddg_st', f'hermes_py_{noise_hermes}_ft_mega_thermompnn_ddg_st']
-
-    model_to_stratum_to_metrics = {}
-
-    for model in models:
-
-        curr_results = get_model_json_results(model, stratified=True)
-
-        model_to_stratum_to_metrics[model] = {}
-
-        for stratum in strata:
-
-            model_to_stratum_to_metrics[model][stratum] = {
-                "pearsonr": -curr_results[stratum]['pearson'][0],
-                "spearmanr": -curr_results[stratum]['spearman'][0],
-                "accuracy": curr_results[stratum]['accuracy'],
-                "recall": curr_results[stratum]['recall'],
-                "precision": curr_results[stratum]['precision'],
-                "auroc": curr_results[stratum]['auroc'],
-                "f1-score": (2 * curr_results[stratum]['precision'] * curr_results[stratum]['recall']) / (curr_results[stratum]['precision'] + curr_results[stratum]['recall'])
-            }
-
-    make_radial_plot(
-        models,
-        model_to_stratum_to_metrics,
-        metrics,
-        f'plots/megascale_radial_plots_surface_vs_core__noise={with_noise}.png',
-        ncols = 3,
-        show_worst = True,
-        show_best = True,
-        colsize = 6.5,
-        rowsize = 6.0,
-        fontsize = 20,
-    )
+for strata in [
+    ['surface', 'core'],
+    ['surface-hydrophobic-to-hydrophobic', 'core-hydrophobic-to-hydrophobic'],
+    ['surface-hydrophobic-to-hydrophilic', 'core-hydrophobic-to-hydrophilic'],
+    ['surface-hydrophilic-to-hydrophobic', 'core-hydrophilic-to-hydrophobic'],
+    ['surface-hydrophilic-to-hydrophilic', 'core-hydrophilic-to-hydrophilic'],
+    ['surface-hydrophobic-to-hydrophobic', 'surface-hydrophobic-to-hydrophilic'],
+    ['surface-hydrophilic-to-hydrophobic', 'surface-hydrophilic-to-hydrophilic'],
+    ['core-hydrophobic-to-hydrophobic', 'core-hydrophobic-to-hydrophilic'],
+    ['core-hydrophilic-to-hydrophobic', 'core-hydrophilic-to-hydrophilic'],
+]:
     
+    print(strata)
+
+    for with_noise in [True]: # , False]:
+
+        noise_proteinmpnn = '030' if with_noise else '002'
+        noise_hermes = '050' if with_noise else '000'
+
+        models = [f'proteinmpnn_v_48_{noise_proteinmpnn}', f'hermes_py_{noise_hermes}', f'hermes_py_{noise_hermes}__relaxed_nrep1_ens1_nowt_side12_bb0', f'hermes_py_{noise_hermes}_ft_casp12_perc0p5_relaxed_pred']
+
+        models += [f'hermes_py_{noise_hermes}_untrained_ft_mega_thermompnn_ddg_st', f'hermes_py_{noise_hermes}_ft_mega_thermompnn_ddg_st', 'thermompnn']
+
+        model_to_stratum_to_metrics = {}
+
+        for model in models:
+
+            curr_results = get_model_json_results(model, stratified=True)
+
+            model_to_stratum_to_metrics[model] = {}
+
+            for stratum in strata:
+
+                model_to_stratum_to_metrics[model][stratum] = {
+                    "pearsonr": -curr_results[stratum]['pearson'][0],
+                    "spearmanr": -curr_results[stratum]['spearman'][0],
+                    "accuracy": curr_results[stratum]['accuracy'],
+                    "recall": curr_results[stratum]['recall'],
+                    "precision": curr_results[stratum]['precision'],
+                    "auroc": curr_results[stratum]['auroc'],
+                    "f1-score": curr_results[stratum]['f1-score'],
+                    "prop_stabilizing": curr_results[stratum]['num_stabilizing'] / curr_results[stratum]['count'] if curr_results[stratum]['count'] > 0 else 0
+                }
+
+        make_radial_plot(
+            strata,
+            models,
+            model_to_stratum_to_metrics,
+            metrics,
+            f'plots/megascale_radial_plots_{strata[0]}_vs_{strata[1]}__noise={with_noise}.png',
+            ncols = 3,
+            show_worst = True,
+            show_best = True,
+            colsize = 6.5,
+            rowsize = 6.0,
+            fontsize = 20,
+        )
+        

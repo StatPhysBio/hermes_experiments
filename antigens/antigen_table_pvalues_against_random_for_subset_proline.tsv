@@ -1,5 +1,5 @@
 model	p_value_corrected_max_mt_rank_3	p_value_corrected_max_mt_rank_6	p_value_corrected_max_mt_rank_20
-B62 rank	1.0	1.0	nan
+B62 rank	1.0	1.0	1.0
 rosetta	0.008907578305078268	0.12987392923657026	1.0
 proteinmpnn_v_48_030	0.27709951111138853	1.0	1.0
 hermes_py_050_ft_casp12_perc0p5_relaxed_pred	4.098883750025539e-05	0.002515710620303868	0.17578125

@@ -1,0 +1,201 @@
+label,mutation,chain,pdb,type,desired_one
+M104,A159A,B-D-F,5l1x,positive,0
+M104,A159C,B-D-F,5l1x,positive,0
+M104,A159D,B-D-F,5l1x,positive,0
+M104,A159E,B-D-F,5l1x,positive,0
+M104,A159F,B-D-F,5l1x,positive,0
+M104,A159G,B-D-F,5l1x,positive,0
+M104,A159H,B-D-F,5l1x,positive,0
+M104,A159I,B-D-F,5l1x,positive,0
+M104,A159K,B-D-F,5l1x,positive,0
+M104,A159L,B-D-F,5l1x,positive,1
+M104,A159M,B-D-F,5l1x,positive,0
+M104,A159N,B-D-F,5l1x,positive,0
+M104,A159P,B-D-F,5l1x,positive,0
+M104,A159Q,B-D-F,5l1x,positive,0
+M104,A159R,B-D-F,5l1x,positive,0
+M104,A159S,B-D-F,5l1x,positive,0
+M104,A159T,B-D-F,5l1x,positive,0
+M104,A159V,B-D-F,5l1x,positive,0
+M104,A159W,B-D-F,5l1x,positive,0
+M104,A159Y,B-D-F,5l1x,positive,0
+M104,V203A,B-D-F,5l1x,positive,0
+M104,V203C,B-D-F,5l1x,positive,0
+M104,V203D,B-D-F,5l1x,positive,0
+M104,V203E,B-D-F,5l1x,positive,0
+M104,V203F,B-D-F,5l1x,positive,0
+M104,V203G,B-D-F,5l1x,positive,0
+M104,V203H,B-D-F,5l1x,positive,0
+M104,V203I,B-D-F,5l1x,positive,1
+M104,V203K,B-D-F,5l1x,positive,0
+M104,V203L,B-D-F,5l1x,positive,0
+M104,V203M,B-D-F,5l1x,positive,0
+M104,V203N,B-D-F,5l1x,positive,0
+M104,V203P,B-D-F,5l1x,positive,0
+M104,V203Q,B-D-F,5l1x,positive,0
+M104,V203R,B-D-F,5l1x,positive,0
+M104,V203S,B-D-F,5l1x,positive,0
+M104,V203T,B-D-F,5l1x,positive,0
+M104,V203V,B-D-F,5l1x,positive,0
+M104,V203W,B-D-F,5l1x,positive,0
+M104,V203Y,B-D-F,5l1x,positive,0
+M104,L130A,B-D-F,5l1x,positive,0
+M104,L130C,B-D-F,5l1x,positive,0
+M104,L130D,B-D-F,5l1x,positive,1
+M104,L130E,B-D-F,5l1x,positive,0
+M104,L130F,B-D-F,5l1x,positive,0
+M104,L130G,B-D-F,5l1x,positive,0
+M104,L130H,B-D-F,5l1x,positive,0
+M104,L130I,B-D-F,5l1x,positive,0
+M104,L130K,B-D-F,5l1x,positive,0
+M104,L130L,B-D-F,5l1x,positive,0
+M104,L130M,B-D-F,5l1x,positive,0
+M104,L130N,B-D-F,5l1x,positive,0
+M104,L130P,B-D-F,5l1x,positive,0
+M104,L130Q,B-D-F,5l1x,positive,0
+M104,L130R,B-D-F,5l1x,positive,0
+M104,L130S,B-D-F,5l1x,positive,0
+M104,L130T,B-D-F,5l1x,positive,0
+M104,L130V,B-D-F,5l1x,positive,0
+M104,L130W,B-D-F,5l1x,positive,0
+M104,L130Y,B-D-F,5l1x,positive,0
+M104,V430A,B-D-F,5l1x,positive,0
+M104,V430C,B-D-F,5l1x,positive,0
+M104,V430D,B-D-F,5l1x,positive,0
+M104,V430E,B-D-F,5l1x,positive,0
+M104,V430F,B-D-F,5l1x,positive,0
+M104,V430G,B-D-F,5l1x,positive,0
+M104,V430H,B-D-F,5l1x,positive,0
+M104,V430I,B-D-F,5l1x,positive,0
+M104,V430K,B-D-F,5l1x,positive,0
+M104,V430L,B-D-F,5l1x,positive,0
+M104,V430M,B-D-F,5l1x,positive,0
+M104,V430N,B-D-F,5l1x,positive,0
+M104,V430P,B-D-F,5l1x,positive,0
+M104,V430Q,B-D-F,5l1x,positive,1
+M104,V430R,B-D-F,5l1x,positive,0
+M104,V430S,B-D-F,5l1x,positive,0
+M104,V430T,B-D-F,5l1x,positive,0
+M104,V430V,B-D-F,5l1x,positive,0
+M104,V430W,B-D-F,5l1x,positive,0
+M104,V430Y,B-D-F,5l1x,positive,0
+M104,V449A,B-D-F,5l1x,positive,0
+M104,V449C,B-D-F,5l1x,positive,0
+M104,V449D,B-D-F,5l1x,positive,1
+M104,V449E,B-D-F,5l1x,positive,0
+M104,V449F,B-D-F,5l1x,positive,0
+M104,V449G,B-D-F,5l1x,positive,0
+M104,V449H,B-D-F,5l1x,positive,0
+M104,V449I,B-D-F,5l1x,positive,0
+M104,V449K,B-D-F,5l1x,positive,0
+M104,V449L,B-D-F,5l1x,positive,0
+M104,V449M,B-D-F,5l1x,positive,0
+M104,V449N,B-D-F,5l1x,positive,0
+M104,V449P,B-D-F,5l1x,positive,0
+M104,V449Q,B-D-F,5l1x,positive,0
+M104,V449R,B-D-F,5l1x,positive,0
+M104,V449S,B-D-F,5l1x,positive,0
+M104,V449T,B-D-F,5l1x,positive,0
+M104,V449V,B-D-F,5l1x,positive,0
+M104,V449W,B-D-F,5l1x,positive,0
+M104,V449Y,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209A,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209C,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209D,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209E,B-D-F,5l1x,positive,1
+MPV-2cREKR,D209F,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209G,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209H,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209I,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209K,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209L,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209M,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209N,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209P,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209Q,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209R,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209S,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209T,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209V,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209W,B-D-F,5l1x,positive,0
+MPV-2cREKR,D209Y,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231A,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231C,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231D,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231E,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231F,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231G,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231H,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231I,B-D-F,5l1x,positive,1
+MPV-2cREKR,V231K,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231L,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231M,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231N,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231P,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231Q,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231R,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231S,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231T,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231V,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231W,B-D-F,5l1x,positive,0
+MPV-2cREKR,V231Y,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453A,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453C,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453D,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453E,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453F,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453G,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453H,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453I,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453K,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453L,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453M,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453N,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453P,B-D-F,5l1x,positive,1
+MPV-2cREKR,E453Q,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453R,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453S,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453T,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453V,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453W,B-D-F,5l1x,positive,0
+MPV-2cREKR,E453Y,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80A,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80C,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80D,A-C-E,5l1x,positive,1
+Uncleaved Prefusion-Closed,E80E,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80F,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80G,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80H,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80I,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80K,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80L,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80M,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80N,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80P,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80Q,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80R,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80S,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80T,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80V,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80W,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,E80Y,A-C-E,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155A,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155C,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155D,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155E,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155F,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155G,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155H,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155I,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155K,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155L,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155M,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155N,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155P,B-D-F,5l1x,positive,1
+Uncleaved Prefusion-Closed,V155Q,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155R,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155S,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155T,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155V,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155W,B-D-F,5l1x,positive,0
+Uncleaved Prefusion-Closed,V155Y,B-D-F,5l1x,positive,0

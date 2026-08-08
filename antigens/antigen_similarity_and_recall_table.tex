@@ -1,0 +1,23 @@
+\begin{table}[t]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{l c c | c c c c c | c c c c c}
+            \toprule
+            \multirow{3}{*}{antigen} & \multirow{3}{*}{\makecell{query\\length}} & \multirow{3}{*}{\makecell{\# stabilizing\\mutations}} &
+            \multicolumn{5}{c|}{CASP12} & \multicolumn{5}{c}{ProteinMPNN} \\
+            \cmidrule(lr){4-8} \cmidrule(lr){9-13}
+            & & & \multicolumn{2}{c}{similarity} & \multicolumn{3}{c|}{HERMES-{\em amortized} recall} & \multicolumn{2}{c}{similarity} & \multicolumn{3}{c}{ProteinMPNN recall} \\
+            \cmidrule(lr){4-5} \cmidrule(lr){6-8} \cmidrule(lr){9-10} \cmidrule(lr){11-13}
+            & & & \makecell{hit\\length} & \makecell{\%\\similarity} & @3 & @6 & all & \makecell{hit\\length} & \makecell{\%\\similarity} & @3 & @6 & all \\
+            \midrule
+            RSV-F & 574 & 7 & 481 & 76.0 & 0.29 & 0.57 & 0.71 & 414 & 65.0 & 0.00 & 0.00 & 0.00 \\
+            HA & 550 & 3 & 317 & 45.8 & 0.67 & 1.00 & 1.00 & 515 & 78.5 & 1.00 & 1.00 & 1.00 \\
+            hMPV-F & 530 & 11 & 481 & 33.0 & 0.64 & 0.73 & 0.73 & 414 & 27.9 & 0.45 & 0.55 & 0.55 \\
+            DENV-E & 394 & 8 & 394 & 96.4 & 0.50 & 0.50 & 0.50 & 402 & 98.0 & 0.50 & 0.50 & 0.50 \\
+            SARS-CoV-2 & 1288 & 4 & 46 & 3.3 & 1.00 & 1.00 & 1.00 & 1274 & 98.9 & 0.75 & 0.75 & 0.75 \\
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Sequence similarity of each antigen to the training data of HERMES-{\em amortized} (CASP12) and of ProteinMPNN, alongside each model's recall of the experimentally-verified pre-fusion stabilizing mutations for that antigen. Recall is reported in the $[0, 1]$ scale; @3 and @6 require the mutant residue to be ranked within the top 3 and top 6 respectively, and all three recall variants additionally require the mutant to outrank the wild-type residue.}
+    \label{tab:antigen_similarity_and_recall}
+\end{table}

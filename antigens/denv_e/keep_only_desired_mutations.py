@@ -36,16 +36,17 @@ def get_percentile_bucket_str(x, perc_list, value_list):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('-m', '--model_version', type=str, required=True)
+    parser.add_argument('-p', '--postfusion', type=int, default=0, choices=[0, 1])
     args = parser.parse_args()
 
-    df_mut = pd.read_csv('mutations.csv')
+    df_mut = pd.read_csv(f'mutations{"_postfusion" if args.postfusion else ""}.csv')
 
     df_model = pd.read_csv(f'results_all_sites/{args.model_version}.csv')
 
-    perc_list = [50, 60, 70, 75, 80, 85, 90, 95, 97.5, 99]
-    percentile_file = f'/gscratch/stf/gvisan01/hermes/experiments/average_prediction_matrices/T2837_all_sites/all/distributions/{args.model_version}__percentiles.json'
-    with open(percentile_file, 'r') as f:
-        percentile_data = json.load(f)
+    # perc_list = [50, 60, 70, 75, 80, 85, 90, 95, 97.5, 99]
+    # percentile_file = f'/gscratch/stf/gvisan01/hermes/experiments/average_prediction_matrices/T2837_all_sites/all/distributions/{args.model_version}__percentiles.json'
+    # with open(percentile_file, 'r') as f:
+    #     percentile_data = json.load(f)
 
     data_to_add = {}
     for index, row in df_mut.iterrows():
@@ -72,12 +73,12 @@ if __name__ == '__main__':
             data_to_add['delta_logit'] = []
         data_to_add['delta_logit'].append(delta_logit)
 
-        # compute percentile bucket
-        perc_value_list = [percentile_data[aa_wt][aa_mt][str(perc)] for perc in perc_list]
-        perc_bucket = get_percentile_bucket_str(delta_logit, perc_list, perc_value_list)
-        if 'perc_bucket' not in data_to_add:
-            data_to_add['perc_bucket'] = []
-        data_to_add['perc_bucket'].append(perc_bucket)
+        # # compute percentile bucket
+        # perc_value_list = [percentile_data[aa_wt][aa_mt][str(perc)] for perc in perc_list]
+        # perc_bucket = get_percentile_bucket_str(delta_logit, perc_list, perc_value_list)
+        # if 'perc_bucket' not in data_to_add:
+        #     data_to_add['perc_bucket'] = []
+        # data_to_add['perc_bucket'].append(perc_bucket)
 
         # compute rank of the wildtype among the logit columns
         logit_values = model_row[logit_columns].values[0]
@@ -111,7 +112,7 @@ if __name__ == '__main__':
     
     # Save the new dataframe
     os.makedirs('results', exist_ok=True)
-    df_mut.to_csv(f'results/{args.model_version}.csv', index=False)
+    df_mut.to_csv(f'results/{args.model_version}{"_postfusion" if args.postfusion else ""}.csv', index=False)
 
 
 

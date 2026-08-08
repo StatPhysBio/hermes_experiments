@@ -1,0 +1,6 @@
+
+python plot_pro_logits_vs_dihedrals_in_distribution_score.py --model proteinmpnn_input-num_seq_per_target=10-use_mt_structure=0
+python plot_pro_logits_vs_dihedrals_in_distribution_score.py --model hermes_py_050
+python plot_pro_logits_vs_dihedrals_in_distribution_score.py --model hermes_py_050_ft_casp12_perc0p5_relaxed_pred
+python plot_pro_logits_vs_dihedrals_in_distribution_score.py --model hermes_py_050_ft_cdna117k_ddg_st
+python plot_pro_logits_vs_dihedrals_in_distribution_score.py --model hermes_py_050_ft_mega_thermompnn_ddg_st

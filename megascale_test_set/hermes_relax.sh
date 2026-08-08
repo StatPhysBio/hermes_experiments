@@ -17,11 +17,18 @@ for model_version in $model_version_list
     #                     --csv_file $base_dir'test_targets.csv' \
     #                     --output_dir $output_dir \
     
-    python correlations.py \
+    # python correlations.py \
+    #         --model_version $model_version'__'$relaxed_version
+
+    # python correlations_stratified.py \
+    #         --model_version $model_version'__'$relaxed_version
+
+    python correlations_stratified_by_similarity_to_training.py \
             --model_version $model_version'__'$relaxed_version
 
-    python correlations_stratified.py \
-            --model_version $model_version'__'$relaxed_version
+    python -u correlations_stratified_by_similarity_to_training__bootstraps.py \
+                --model_version $model_version'__'$relaxed_version \
+                --n_bootstraps 1000
 
 done
 

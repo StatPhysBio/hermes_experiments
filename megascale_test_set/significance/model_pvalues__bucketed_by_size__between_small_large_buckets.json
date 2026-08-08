@@ -1,37 +1,113 @@
 {
-    "hermes_py_050": {
-        "precision": 0.502,
-        "recall": 0.0,
-        "F1-score": 0.0
+    "tertiles": {
+        "hermes_py_050": {
+            "precision": 0.502,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+            "precision": 0.952,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "proteinmpnn_v_48_030": {
+            "precision": 0.178,
+            "recall": 0.0,
+            "F1-score": 0.004
+        },
+        "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "F1-score": 0.402
+        },
+        "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+            "precision": 0.0,
+            "recall": 0.034,
+            "F1-score": 0.98
+        },
+        "thermompnn": {
+            "precision": 0.0,
+            "recall": 0.722,
+            "F1-score": 0.424
+        }
     },
-    "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "F1-score": 0.0
+    "tertiles_diff_boundary_1": {
+        "hermes_py_050": {
+            "precision": 0.3,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
+            "precision": 0.016,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+            "precision": 0.318,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "proteinmpnn_v_48_030": {
+            "precision": 0.332,
+            "recall": 0.076,
+            "F1-score": 0.188
+        },
+        "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "F1-score": 0.482
+        },
+        "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+            "precision": 0.0,
+            "recall": 0.386,
+            "F1-score": 0.016
+        },
+        "thermompnn": {
+            "precision": 0.0,
+            "recall": 0.024,
+            "F1-score": 0.004
+        }
     },
-    "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
-        "precision": 0.952,
-        "recall": 0.0,
-        "F1-score": 0.0
-    },
-    "proteinmpnn_v_48_030": {
-        "precision": 0.178,
-        "recall": 0.0,
-        "F1-score": 0.004
-    },
-    "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "F1-score": 0.402
-    },
-    "hermes_py_050_ft_mega_thermompnn_ddg_st": {
-        "precision": 0.0,
-        "recall": 0.034,
-        "F1-score": 0.98
-    },
-    "thermompnn": {
-        "precision": 0.0,
-        "recall": 0.722,
-        "F1-score": 0.424
+    "large_difference": {
+        "hermes_py_050": {
+            "precision": 0.994,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "hermes_py_050__relaxed_nrep1_ens1_nowt_side12_bb0": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "F1-score": 0.002
+        },
+        "hermes_py_050_ft_casp12_perc0p5_relaxed_pred": {
+            "precision": 0.622,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "proteinmpnn_v_48_030": {
+            "precision": 0.03,
+            "recall": 0.0,
+            "F1-score": 0.0
+        },
+        "hermes_py_050_untrained_ft_mega_thermompnn_ddg_st": {
+            "precision": 0.634,
+            "recall": 0.0,
+            "F1-score": 0.042
+        },
+        "hermes_py_050_ft_mega_thermompnn_ddg_st": {
+            "precision": 0.0,
+            "recall": 0.02,
+            "F1-score": 0.766
+        },
+        "thermompnn": {
+            "precision": 0.0,
+            "recall": 0.736,
+            "F1-score": 0.476
+        }
     }
 }

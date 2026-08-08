@@ -6,7 +6,7 @@ import pandas as pd
 import json
 from scipy.stats import spearmanr, pearsonr
 from sklearn.metrics import roc_auc_score
-from sklearn.metrics import precision_score, recall_score, accuracy_score
+from sklearn.metrics import precision_score, recall_score, accuracy_score, f1_score
 
 from utils import get_model_df_and_dir_and_pred_column, get_avg_pred_matrix
 
@@ -80,7 +80,24 @@ if __name__ == '__main__':
     masks.append(('alpha-helix', sec_struc == 'H'))
     masks.append(('beta-sheet', sec_struc == 'E'))
     masks.append(('loop', sec_struc == 'L'))
-    
+
+    hydrophobic_aas = ['A', 'V', 'I', 'L', 'M', 'F', 'Y', 'W']
+    hydrophilic_aas = ['R', 'N', 'D', 'Q', 'E', 'K', 'S', 'T', 'H', 'C', 'G']
+    masks.append(('hydrophobic-to-hydrophobic', np.array([1 if (var[0] in hydrophobic_aas and var[-1] in hydrophobic_aas) else 0 for var in variants]).astype(bool)))
+    masks.append(('hydrophobic-to-hydrophilic', np.array([1 if (var[0] in hydrophobic_aas and var[-1] in hydrophilic_aas) else 0 for var in variants]).astype(bool)))
+    masks.append(('hydrophilic-to-hydrophobic', np.array([1 if (var[0] in hydrophilic_aas and var[-1] in hydrophobic_aas) else 0 for var in variants]).astype(bool)))
+    masks.append(('hydrophilic-to-hydrophilic', np.array([1 if (var[0] in hydrophilic_aas and var[-1] in hydrophilic_aas) else 0 for var in variants]).astype(bool)))
+
+    # mix core vs surface with hydrophobic vs hydrophilic
+    masks.append(('core-hydrophobic-to-hydrophobic', np.logical_and(sasa <= 1, np.array([1 if (var[0] in hydrophobic_aas and var[-1] in hydrophobic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('core-hydrophobic-to-hydrophilic', np.logical_and(sasa <= 1, np.array([1 if (var[0] in hydrophobic_aas and var[-1] in hydrophilic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('core-hydrophilic-to-hydrophobic', np.logical_and(sasa <= 1, np.array([1 if (var[0] in hydrophilic_aas and var[-1] in hydrophobic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('core-hydrophilic-to-hydrophilic', np.logical_and(sasa <= 1, np.array([1 if (var[0] in hydrophilic_aas and var[-1] in hydrophilic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('surface-hydrophobic-to-hydrophobic', np.logical_and(sasa >= 3, np.array([1 if (var[0] in hydrophobic_aas and var[-1] in hydrophobic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('surface-hydrophobic-to-hydrophilic', np.logical_and(sasa >= 3, np.array([1 if (var[0] in hydrophobic_aas and var[-1] in hydrophilic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('surface-hydrophilic-to-hydrophobic', np.logical_and(sasa >= 3, np.array([1 if (var[0] in hydrophilic_aas and var[-1] in hydrophobic_aas) else 0 for var in variants]).astype(bool))))
+    masks.append(('surface-hydrophilic-to-hydrophilic', np.logical_and(sasa >= 3, np.array([1 if (var[0] in hydrophilic_aas and var[-1] in hydrophilic_aas) else 0 for var in variants]).astype(bool))))
+
     # calculate correlations
     correlations = {}
 
@@ -91,6 +108,7 @@ if __name__ == '__main__':
             'spearman': (spearmanr(experimental_scores[mask], predicted_scores[mask])[0], spearmanr(experimental_scores[mask], predicted_scores[mask])[1]),
             'precision': precision_score(experimental_stabilizing[mask], predicted_stabilizing[mask]),
             'recall': recall_score(experimental_stabilizing[mask], predicted_stabilizing[mask]),
+            'f1-score': f1_score(experimental_stabilizing[mask], predicted_stabilizing[mask]),
             'auroc': roc_auc_score(experimental_stabilizing[mask], predicted_scores[mask]),
             'accuracy': accuracy_score(experimental_stabilizing[mask], predicted_stabilizing[mask]),
             'count': len(experimental_scores[mask]),

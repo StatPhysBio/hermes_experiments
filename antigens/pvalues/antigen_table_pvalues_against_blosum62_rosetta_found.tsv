@@ -1,0 +1,9 @@
+model	p_value_corrected_max_mt_rank_3	p_value_corrected_max_mt_rank_6
+B62 rank	1.0	1.0
+rosetta	0.0006580450711037855	0.0006812924224499639
+proteinmpnn_v_48_030	0.5691245350064977	1.0
+thermompnn	1.0	1.0
+hermes_py_050	1.0	1.0
+hermes_py_050_ft_casp12_perc0p5_relaxed_pred	0.01902555947766038	0.09648722110688146
+hermes_py_050_ft_cdna117k_ddg_st	0.5691245350064977	1.0
+hermes_py_050_ft_mega_thermompnn_ddg_st	1.0	0.6586461571316562
