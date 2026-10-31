@@ -244,8 +244,8 @@ if __name__ == '__main__':
     cat_marker_size = {'weak': 150, 'moderate': 150, 'strong': 320}
     cat_label = {
         'strong': r'$r_{\mathrm{mt}} \leq 3$',
-        'moderate': r'$3 < r_{\mathrm{mt}} \leq 6$',
-        'weak': r'$r_{\mathrm{mt}} > 6$',
+        'moderate': r'$r_{\mathrm{mt}} \leq 6$',
+        'weak': r'$r_{\mathrm{mt}} \leq 20$',
     }
     box_width = 0.22
 
@@ -298,7 +298,7 @@ if __name__ == '__main__':
     ]
     marker_handles = [
         Line2D([0], [0], marker='s', color='w', markerfacecolor='gray',
-               markersize=10, label='single models'),
+               markersize=10, label='single models\n(HERMES only)'),
     ]
     leg1 = ax.legend(handles=strength_handles,
                      loc='upper left', bbox_to_anchor=(1.01, 1.0))

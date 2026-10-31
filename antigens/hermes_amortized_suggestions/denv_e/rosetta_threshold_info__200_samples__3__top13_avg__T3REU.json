@@ -1,0 +1,16 @@
+{
+    "pre_pos": {
+        "pdbid": "1oan",
+        "mode": "abs",
+        "std_mult": 0.0,
+        "reu_std": 18.187574503188603,
+        "T": 3.0
+    },
+    "post_neg": {
+        "pdbid": "1ok8",
+        "mode": "abs",
+        "std_mult": 0.0,
+        "reu_std": 22.880468339399595,
+        "T": 3.0
+    }
+}

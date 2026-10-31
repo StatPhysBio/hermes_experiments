@@ -1,0 +1,16 @@
+{
+    "pre_pos": {
+        "pdbid": "4jhw",
+        "mode": "abs",
+        "std_mult": 0.0,
+        "reu_std": 26.743391140142926,
+        "T": 3.0
+    },
+    "post_neg": {
+        "pdbid": "3rrr",
+        "mode": "abs",
+        "std_mult": 0.0,
+        "reu_std": 25.722874447877633,
+        "T": 3.0
+    }
+}

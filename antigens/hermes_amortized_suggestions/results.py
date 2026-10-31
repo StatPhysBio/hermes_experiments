@@ -112,7 +112,14 @@ def compute_rosetta_stat(df: pd.DataFrame, agg_stat: str) -> pd.DataFrame:
     return df.groupby("mutation").apply(stats, include_groups=False).reset_index()
 
 
-def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_num_heavy_atoms=False):
+def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_num_heavy_atoms=False, std_mult=0.0, T_abs=None):
+    # A per-structure "hit" margin T (in REU) is applied. score = top13avg(WT) -
+    # top13avg(mutant), so score > 0 is stabilizing. A mutation counts as a hit only if its
+    # effect EXCEEDS the margin T in the intended direction: pre_pos (stabilizing) uses
+    # score > T, post_neg (destabilizing) uses score < -T. Larger T is stricter.
+    #   - If T_abs is not None, T = T_abs REU (the same absolute margin for every structure).
+    #   - Otherwise T = std_mult * std(all raw Rosetta_REU values for that structure).
+    # Either way, T=0 reduces exactly to the original score>0 / score<0 criterion.
     # just need to normalize by the wt value
     if antigen == 'rsv_f':
         wt_mut = 'S55S'
@@ -126,6 +133,7 @@ def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_
         raise ValueError(f'Unknown antigen {antigen}')
 
     rosetta_scores_dict = {}
+    threshold_info = {}
 
     for key, pdbid, num_asym in zip(['pre_pos', 'post_neg'], pdbids, num_asym_list):
 
@@ -156,6 +164,24 @@ def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_
 
         df_raw['mutation'] = df_raw['base_name'].apply(lambda x: x.split('_')[-1])
 
+        # hit margin T (REU): fixed absolute value, or std_mult * std(all raw Rosetta_REU
+        # values for this structure, every mutation x every replicate). A mutation must beat
+        # the baseline by more than T (pre_pos) or fall short by more than T (post_neg).
+        reu_std = float(df_raw['Rosetta_REU'].std())
+        if T_abs is not None:
+            T = float(T_abs)
+            mode = 'abs'
+        else:
+            T = std_mult * reu_std
+            mode = 'std'
+        threshold_info[key] = {
+            'pdbid': pdbid,
+            'mode': mode,
+            'std_mult': std_mult,
+            'reu_std': reu_std,
+            'T': T,
+        }
+
         if normalize_by_num_heavy_atoms:
             # construct mapping from mutation to delta number of heavy atoms
             mut_to_delta_atoms = {mut: get_delta_atoms(mut[0], mut[-1], include_hydrogens=False) for mut in df_raw['mutation'].values}
@@ -179,9 +205,9 @@ def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_
             df_bootstrap_stats['rosetta_delta_reu'] = df_bootstrap_stats.loc[df_bootstrap_stats['mutation'] == wt_mut][agg_stat].values[0] - df_bootstrap_stats[agg_stat]
 
             if key == 'pre_pos':
-                rosetta_scores_dict[key][replicate] = {mut: int(score > 0) for mut, score in zip(df_bootstrap_stats['mutation'].values, df_bootstrap_stats['rosetta_delta_reu'].values)}
+                rosetta_scores_dict[key][replicate] = {mut: int(score > T) for mut, score in zip(df_bootstrap_stats['mutation'].values, df_bootstrap_stats['rosetta_delta_reu'].values)}
             elif key == 'post_neg':
-                rosetta_scores_dict[key][replicate] = {mut: int(score < 0) for mut, score in zip(df_bootstrap_stats['mutation'].values, df_bootstrap_stats['rosetta_delta_reu'].values)}
+                rosetta_scores_dict[key][replicate] = {mut: int(score < -T) for mut, score in zip(df_bootstrap_stats['mutation'].values, df_bootstrap_stats['rosetta_delta_reu'].values)}
             else:
                 raise ValueError(f'Invalid key {key}')
         
@@ -191,9 +217,9 @@ def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_
         df_stats['rosetta_delta_reu'] = df_stats.loc[df_stats['mutation'] == wt_mut][agg_stat].values[0] - df_stats[agg_stat]
 
         if key == 'pre_pos':
-            rosetta_scores_dict[key]['all'] = {mut: int(score > 0) for mut, score in zip(df_stats['mutation'].values, df_stats['rosetta_delta_reu'].values)}
+            rosetta_scores_dict[key]['all'] = {mut: int(score > T) for mut, score in zip(df_stats['mutation'].values, df_stats['rosetta_delta_reu'].values)}
         elif key == 'post_neg':
-            rosetta_scores_dict[key]['all'] = {mut: int(score < 0) for mut, score in zip(df_stats['mutation'].values, df_stats['rosetta_delta_reu'].values)}
+            rosetta_scores_dict[key]['all'] = {mut: int(score < -T) for mut, score in zip(df_stats['mutation'].values, df_stats['rosetta_delta_reu'].values)}
         else:
             raise ValueError(f'Invalid key {key}')
 
@@ -211,7 +237,7 @@ def parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_
         for mut in mutations_in_pre_and_post
     }
 
-    return rosetta_scores_dict
+    return rosetta_scores_dict, threshold_info
 
 
 def plot_mutation_heatmap(mutations, ax, fontsize):
@@ -785,17 +811,574 @@ def is_mut_in_core(df_struc_info, mut, pre_or_post, antigen):
     return sasa <= 1
 
 
+def make_combined_fraction_of_hits_plot(
+    rosetta_scores_dict, selection_key_to_csvpath, antigen, max_per_site, agg_stat,
+    normalize_by_num_heavy_atoms_str, num_bootstrap_samples, out_suffix='', threshold_info=None,
+):
+    """Generate the combined_fraction_of_hits figure (and standalone legend) for one
+    hit threshold. out_suffix is appended to the output filenames; threshold_info (as
+    returned by parse_rosetta_scores) is annotated below the plots so it can be cropped
+    away. With out_suffix='' and threshold_info=None this reproduces the baseline plot."""
+
+    from scipy.stats import wilcoxon
+
+    fontsize = 17
+
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6))
+
+    for col, (title, selection_key_hermes, selection_key_proteinmpnn, selection_key_random, selection_key_blosum) in enumerate([
+        ('Prefusion Core Stabilizing', 'prefusion_core_stab', 'prefusion_core_stab_proteinmpnn', 'prefusion_core_random', 'prefusion_core_blosum'),
+        ('Stab Pre Destab Post', 'stab_pre_destab_post', 'stab_pre_destab_post_proteinmpnn', 'pre_post_random', 'pre_post_blosum')
+    ]):
+
+        ax = axs[col]
+
+        csvpath_hermes, column_hermes, rosetta_key_hermes = selection_key_to_csvpath[selection_key_hermes]
+        csvpath_proteinmpnn, column_proteinmpnn, rosetta_key_proteinmpnn = selection_key_to_csvpath[selection_key_proteinmpnn]
+        csvpath_random, column_random, rosetta_key_random = selection_key_to_csvpath[selection_key_random]
+
+        df_hermes = pd.read_csv(csvpath_hermes)
+        df_hermes = df_hermes[df_hermes['mutation'].isin(rosetta_scores_dict[rosetta_key_hermes]['all'])].copy()
+        df_hermes['rosetta_hit'] = df_hermes['mutation'].map(rosetta_scores_dict[rosetta_key_hermes]['all'])
+        if out_suffix == '':
+            df_hermes.to_csv(csvpath_hermes.replace('.csv', f'__with_rosetta_{agg_stat}.csv'), index=False)
+
+        df_proteinmpnn = pd.read_csv(csvpath_proteinmpnn)
+        df_proteinmpnn = df_proteinmpnn[df_proteinmpnn['mutation'].isin(rosetta_scores_dict[rosetta_key_proteinmpnn]['all'])]
+
+        df_random = pd.read_csv(csvpath_random)
+        df_random = df_random[df_random['mutation'].isin(rosetta_scores_dict[rosetta_key_random]['all'])]
+
+        csvpath_blosum, column_blosum, rosetta_key_blosum = selection_key_to_csvpath[selection_key_blosum]
+        df_blosum = pd.read_csv(csvpath_blosum)
+        df_blosum = df_blosum[df_blosum['mutation'].isin(rosetta_scores_dict[rosetta_key_blosum]['all'])]
+
+        cutoffs = np.sort(df_hermes[column_hermes].unique())
+        K = len(cutoffs)
+
+        # =========================
+        # HERMES: shape (num_bootstrap_samples, K)
+        # =========================
+        hermes_curves = np.zeros((num_bootstrap_samples, K))
+        hermes_all    = np.zeros(K)
+        n_per_cutoff  = np.zeros(K, dtype=int)
+
+        for k, cutoff in enumerate(cutoffs):
+            muts_H = df_hermes.loc[df_hermes[column_hermes] >= cutoff, 'mutation'].values
+            n_H = len(muts_H)
+            n_per_cutoff[k] = n_H
+            if n_H == 0:
+                continue
+
+            hermes_all[k] = np.mean([
+                rosetta_scores_dict[rosetta_key_hermes]['all'][m] for m in muts_H
+            ])
+
+            for b in range(num_bootstrap_samples):
+                hermes_curves[b, k] = np.mean([
+                    rosetta_scores_dict[rosetta_key_hermes][str(b)][m] for m in muts_H
+                ])
+
+        hermes_mean = hermes_curves.mean(axis=0)
+        hermes_p05  = np.percentile(hermes_curves, 5, axis=0)
+        hermes_p95  = np.percentile(hermes_curves, 95, axis=0)
+
+
+
+        # =========================
+        # RANDOM: shape (num_bootstrap_samples, K)
+        # One random draw per bootstrap, size matched to HERMES at each cutoff.
+        # =========================
+        all_random_muts = df_random['mutation'].values
+        random_curves = np.zeros((num_bootstrap_samples, K))
+
+        rng = np.random.default_rng(seed=0)
+
+        for k in range(K):
+            n_k = n_per_cutoff[k]
+            if n_k == 0:
+                continue
+
+            for b in range(num_bootstrap_samples):
+                # ## OPTION A (cleanest pairing): one random draw per bootstrap.
+                # muts_R = rng.choice(all_random_muts, size=n_k, replace=False)
+                # random_curves[b, k] = np.mean([
+                #     rosetta_scores_dict[rosetta_key_random][str(b)][m] for m in muts_R
+                # ])
+
+                # OPTION B (lower-variance random baseline): average over S draws.
+                S = 20
+                fracs = []
+                for _ in range(S):
+                    muts_R = rng.choice(all_random_muts, size=n_k, replace=False)
+                    fracs.append(np.mean([
+                        rosetta_scores_dict[rosetta_key_random][str(b)][m] for m in muts_R
+                    ]))
+                random_curves[b, k] = np.mean(fracs)
+
+        random_mean = random_curves.mean(axis=0)
+        random_p05  = np.percentile(random_curves, 5, axis=0)
+        random_p95  = np.percentile(random_curves, 95, axis=0)
+
+
+        # =========================
+        # BLOSUM TOP-K: shape (num_bootstrap_samples, K)
+        # Analogous to HERMES: for each cutoff, take the top n_k blosum
+        # mutations sorted by column_blosum descending; bootstrap only the
+        # rosetta scores, not the mutation set.
+        # =========================
+        df_blosum_sorted = df_blosum.sort_values(column_blosum, ascending=False)
+        blosum_topk_curves = np.zeros((num_bootstrap_samples, K))
+        blosum_topk_all    = np.zeros(K)
+        blosum_topk_marginal_scores = np.full(K, np.nan)
+
+        for k in range(K):
+            n_k = n_per_cutoff[k]
+            if n_k == 0:
+                continue
+
+            muts_BK = df_blosum_sorted.head(n_k)['mutation'].values
+            blosum_topk_marginal_scores[k] = df_blosum_sorted.iloc[n_k - 1][column_blosum]
+
+            blosum_topk_all[k] = np.mean([
+                rosetta_scores_dict[rosetta_key_blosum]['all'][m] for m in muts_BK
+            ])
+
+            for b in range(num_bootstrap_samples):
+                blosum_topk_curves[b, k] = np.mean([
+                    rosetta_scores_dict[rosetta_key_blosum][str(b)][m] for m in muts_BK
+                ])
+
+        blosum_topk_mean = blosum_topk_curves.mean(axis=0)
+        blosum_topk_p05  = np.percentile(blosum_topk_curves, 5, axis=0)
+        blosum_topk_p95  = np.percentile(blosum_topk_curves, 95, axis=0)
+
+        # =========================
+        # PROTEINMPNN TOP-K: shape (num_bootstrap_samples, K)
+        # Analogous to BLOSUM TOP-K: for each cutoff, take the top n_k
+        # ProteinMPNN mutations sorted by column_proteinmpnn descending;
+        # bootstrap only the rosetta scores, not the mutation set.
+        # =========================
+        df_proteinmpnn_sorted = df_proteinmpnn.sort_values(column_proteinmpnn, ascending=False)
+        proteinmpnn_topk_curves = np.zeros((num_bootstrap_samples, K))
+        proteinmpnn_topk_all    = np.zeros(K)
+
+        for k in range(K):
+            n_k = n_per_cutoff[k]
+            if n_k == 0:
+                continue
+
+            muts_PK = df_proteinmpnn_sorted.head(n_k)['mutation'].values
+
+            proteinmpnn_topk_all[k] = np.mean([
+                rosetta_scores_dict[rosetta_key_proteinmpnn]['all'][m] for m in muts_PK
+            ])
+
+            for b in range(num_bootstrap_samples):
+                proteinmpnn_topk_curves[b, k] = np.mean([
+                    rosetta_scores_dict[rosetta_key_proteinmpnn][str(b)][m] for m in muts_PK
+                ])
+
+        proteinmpnn_topk_mean = proteinmpnn_topk_curves.mean(axis=0)
+        proteinmpnn_topk_p05  = np.percentile(proteinmpnn_topk_curves, 5, axis=0)
+        proteinmpnn_topk_p95  = np.percentile(proteinmpnn_topk_curves, 95, axis=0)
+
+        # =========================
+        # PAIRED TESTS (pairing on bootstrap index b)
+        # =========================
+        H_summary  = hermes_curves.mean(axis=1)
+        R_summary  = random_curves.mean(axis=1)
+        # B_summary  = blosum_curves.mean(axis=1)
+        BK_summary  = blosum_topk_curves.mean(axis=1)
+        PK_summary  = proteinmpnn_topk_curves.mean(axis=1)
+
+        _, p_value_vs_random           = wilcoxon(H_summary, R_summary,   alternative='greater')
+        # _, p_value_vs_blosum           = wilcoxon(H_summary, B_summary,   alternative='greater')
+        _, p_value_vs_blosum_topk      = wilcoxon(H_summary, BK_summary,  alternative='greater')
+        _, p_value_vs_proteinmpnn_topk = wilcoxon(H_summary, PK_summary,  alternative='greater')
+
+        # Bonferroni correction within panel (3 comparisons per panel)
+        p_adj_vs_random           = min(p_value_vs_random * 3, 1.0)
+        p_adj_vs_blosum_topk      = min(p_value_vs_blosum_topk * 3, 1.0)
+        p_adj_vs_proteinmpnn_topk = min(p_value_vs_proteinmpnn_topk * 3, 1.0)
+
+        med_diff_vs_random           = np.median(H_summary - R_summary)
+        # med_diff_vs_blosum           = np.median(H_summary - B_summary)
+        med_diff_vs_blosum_topk      = np.median(H_summary - BK_summary)
+        med_diff_vs_proteinmpnn_topk = np.median(H_summary - PK_summary)
+
+        # =========================
+        # PLOT
+        # =========================
+        # x-axis: number of mutations at each cutoff. Using the same x for both
+        # curves (instead of one ascending and one descending as before) so
+        # pointwise comparisons are visually meaningful.
+        x_vals = n_per_cutoff
+
+        # sort by x for a clean line plot
+        order = np.argsort(x_vals)
+        xv = x_vals[order]
+
+        ax.plot(xv, hermes_mean[order], marker='o', color='tab:red', label='HERMES-amortized')
+        ax.fill_between(xv, hermes_p05[order], hermes_p95[order],
+                        color='tab:red', alpha=0.2) #, label='HERMES top-suggested (bootstrap 5-95%)')
+        # ax.plot(xv, hermes_all[order], marker='*', color='red', label='HERMES-amortized (all values)')
+
+        # ax.plot(xv, blosum_mean[order], marker='o', color='tab:green',
+        #         label='BLOSUM random (bootstrap mean)')
+        # ax.fill_between(xv, blosum_p05[order], blosum_p95[order],
+        #                 color='tab:green', alpha=0.2,
+        #                 label='BLOSUM random (bootstrap 5-95%)')
+
+        ax.plot(xv, proteinmpnn_topk_mean[order], marker='o', color='tab:gray',
+                label='ProteinMPNN')
+        ax.fill_between(xv, proteinmpnn_topk_p05[order], proteinmpnn_topk_p95[order],
+                        color='tab:gray', alpha=0.2)
+
+        ax.plot(xv, blosum_topk_mean[order], marker='o', color='tab:pink',
+                label='BLOSUM62')
+        ax.fill_between(xv, blosum_topk_p05[order], blosum_topk_p95[order],
+                        color='tab:pink', alpha=0.2) #, label='BLOSUM62 (bootstrap 5-95%)')
+        # ax.plot(xv, blosum_topk_all[order], marker='*', color='pink',
+        #         label='BLOSUM62 (all values)')
+
+        ax.plot(xv, random_mean[order], marker='o', color='tab:blue', label='Random')
+        ax.fill_between(xv, random_p05[order], random_p95[order],
+                        color='tab:blue', alpha=0.2) #, label='Random (bootstrap 5-95%)')
+
+        ax.set_ylim(-0.08, 1.1)
+
+        # =========================
+        # ANNOTATE
+        # =========================
+        def sig_hash(p):
+            # if p < 1e-3: return '###'
+            # elif p < 1e-2: return '##'
+            # elif p < 0.05: return '#'
+            if p < 0.05: return '#'
+            return 'ns'
+
+        def sig_star(p):
+            # if p < 1e-3: return '***'
+            # elif p < 1e-2: return '**'
+            # elif p < 0.05: return '*'
+            if p < 0.05: return '*'
+            return 'ns'
+
+        def sig_dollar(p):
+            # if p < 1e-3: return '$$$'
+            # elif p < 1e-2: return '$$'
+            # elif p < 0.05: return '$'
+            if p < 0.05: return '$'
+            return 'ns'
+
+        ax.set_title(title, fontsize=fontsize + 2, fontweight="bold")
+
+        # Significance symbols placed just above the rightmost HERMES point
+        x_annot = xv[-1]
+        y_right = hermes_mean[order[-1]]
+        ax.text(x_annot, y_right + 0.16, sig_dollar(p_adj_vs_proteinmpnn_topk),
+                fontsize=fontsize, ha='right', va='bottom', color='black',
+                family='monospace')
+        ax.text(x_annot, y_right + 0.09, sig_hash(p_adj_vs_blosum_topk),
+                fontsize=fontsize, ha='right', va='bottom', color='black',
+                family='monospace')
+        ax.text(x_annot, y_right + 0.02, sig_star(p_adj_vs_random),
+                fontsize=fontsize+2, ha='right', va='bottom', color='black',
+                family='monospace')
+
+        if col == 0:
+            ax.plot([], [], marker='', linestyle='none',
+                    label='p-val < 0.05\nvs. ProteinMPNN',
+                    color='tab:orange')
+            ax.plot([], [], marker='', linestyle='none',
+                    label='p-val < 0.05\nvs. BLOSUM62')
+            ax.plot([], [], marker='', linestyle='none',
+                    label='p-val < 0.05\nvs. Random')
+
+        ax.set_ylim(0, 1.1)
+        ax.set_xlabel('Cumulative top-ranked mutations', fontsize=fontsize+4)
+        ax.set_ylabel('Fraction of Rosetta Hits', fontsize=fontsize+4)
+        ax.tick_params(axis='both', labelsize=fontsize+2)
+        ax.grid(ls='--')
+
+    label_to_sig = {
+        'p-val < 0.05\nvs. ProteinMPNN': '$',
+        'p-val < 0.05\nvs. BLOSUM62': '#',
+        'p-val < 0.05\nvs. Random': '*',
+    }
+
+    handles, labels = axs[0].get_legend_handles_labels()
+    model_hl = [(h, l) for h, l in zip(handles, labels) if l not in label_to_sig]
+    sig_hl   = [(h, l) for h, l in zip(handles, labels) if l in label_to_sig]
+
+    fig.legend(
+        [h for h, l in model_hl], [l for h, l in model_hl],
+        loc='upper center',
+        ncol=4,
+        fontsize=fontsize - 2,
+        bbox_to_anchor=(0.5, 0.0),
+        frameon=True,
+        title_fontsize=fontsize - 1,
+    )
+    sig_handler_map = {label_to_sig[l]: TextHandler(label_to_sig[l]) for h, l in sig_hl}
+    fig.legend(
+        [label_to_sig[l] for h, l in sig_hl], [l for h, l in sig_hl],
+        handler_map=sig_handler_map,
+        loc='upper center',
+        ncol=3,
+        fontsize=fontsize - 2,
+        bbox_to_anchor=(0.5, -0.08),
+        frameon=True,
+        title_fontsize=fontsize - 1,
+    )
+
+    plt.tight_layout()
+    # threshold annotation placed below the legends so it can be cropped away
+    if threshold_info is not None:
+        _key_to_name = {'pre_pos': 'Prefusion', 'post_neg': 'Postfusion'}
+        _any = next(iter(threshold_info.values()))
+        if _any.get('mode') == 'abs':
+            _head = f"hit threshold T = {_any['T']:g} REU (absolute)"
+        else:
+            _head = f"hit threshold T = {_any.get('std_mult', 0):g}*std"
+        _parts = []
+        for _k in ['pre_pos', 'post_neg']:
+            if _k in threshold_info:
+                _ti = threshold_info[_k]
+                _parts.append(f"{_key_to_name.get(_k, _k)} ({_ti['pdbid']}): "
+                              f"std = {_ti['reu_std']:.3f} REU, T = {_ti['T']:.3f} REU")
+        _annot = f"{_head}    |    " + "      ".join(_parts)
+        fig.text(0.5, -0.18, _annot, ha='center', va='top', fontsize=fontsize - 4)
+    plt.savefig(
+        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}.png',
+        bbox_inches='tight'
+    )
+    plt.savefig(
+        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}.pdf',
+        bbox_inches='tight'
+    )
+    plt.close()
+
+    all_hl = model_hl + sig_hl
+
+
+
+    legend_handles = [h for h, l in model_hl] + [label_to_sig[l] for h, l in sig_hl]
+    legend_labels  = [l for h, l in model_hl] + [l for h, l in sig_hl]
+
+    handler_map    = sig_handler_map
+
+    legend_fig, legend_ax = plt.subplots(figsize=(4, len(all_hl) * 0.35 + 0.3))
+    legend_ax.axis('off')
+    legend_ax.legend(
+        legend_handles, legend_labels,
+        handler_map=handler_map,
+        loc='center',
+        ncol=1,
+        fontsize=fontsize - 2,
+        frameon=True,
+    )
+    legend_fig.savefig(
+        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}__legend.png',
+        bbox_inches='tight'
+    )
+    legend_fig.savefig(
+        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}__legend.pdf',
+        bbox_inches='tight'
+    )
+    plt.close(legend_fig)
+
+
+def make_suggestions_to_hits_plot(rosetta_scores_dict, selection_key_to_csvpath, antigen, max_per_site,
+                                  agg_stat, normalize_by_num_heavy_atoms_str, num_bootstrap_samples,
+                                  out_suffix='', threshold_info=None, max_suggestions=80):
+    """For each scenario (panel), plot the number of Rosetta hits (x) against the number of model
+    suggestions needed to accumulate them (y), as a bootstrap curve with a 5-95% band -- computed
+    so as to avoid the survivorship bias of conditioning on 'reached h hits'. Rank a model's
+    suggestions best-to-worst by its own score. For resample b, C_b(k) = number of hits among the
+    top k suggestions (the cumulative form of the precision-at-k plot). Average over ALL resamples
+    at each fixed k to get the mean cumulative curve Cbar(k) and its 5-95 percentile envelope
+    (every resample contributes at every k, so there is no conditioning). Then invert: the
+    suggestions needed for h hits is Cbar^{-1}(h), and the band is the inverse of the envelope.
+    This curve is exactly the inverse of the precision-at-k plot. Random has no score, so
+    C_b(k)=k*H_b/N and the inverse is the straight line k = h*N/mean(H_b). Lower is better; y = x
+    (dotted) is the best possible. out_suffix is appended to the filenames; threshold_info is
+    annotated below the plots so it can be cropped away."""
+
+    fontsize = 17
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6))
+
+    scenarios = [
+        ('Prefusion Core Stabilizing', 'prefusion_core_stab', 'prefusion_core_stab_proteinmpnn', 'prefusion_core_random', 'prefusion_core_blosum'),
+        ('Stab Pre Destab Post', 'stab_pre_destab_post', 'stab_pre_destab_post_proteinmpnn', 'pre_post_random', 'pre_post_blosum'),
+    ]
+
+    for col, (title, sk_hermes, sk_proteinmpnn, sk_random, sk_blosum) in enumerate(scenarios):
+        ax = axs[col]
+        models = [
+            ('HERMES-amortized', sk_hermes, 'tab:red'),
+            ('ProteinMPNN', sk_proteinmpnn, 'tab:gray'),
+            ('BLOSUM62', sk_blosum, 'tab:pink'),
+            ('Random', sk_random, 'tab:blue'),
+        ]
+        max_x = 0
+        for label, selection_key, color in models:
+            csvpath, column, rosetta_key = selection_key_to_csvpath[selection_key]
+            df = pd.read_csv(csvpath)
+            df = df[df['mutation'].isin(rosetta_scores_dict[rosetta_key]['all'])].copy()
+            if len(df) == 0:
+                continue
+            keyd = rosetta_scores_dict[rosetta_key]
+            B = num_bootstrap_samples
+
+            if column is not None:
+                # consider at most max_suggestions, ranked best-to-worst by the model's score
+                ordered = df.sort_values(column, ascending=False, kind='mergesort')['mutation'].values[:max_suggestions]
+                N = len(ordered)
+                # per-replicate cumulative hits among the top-k suggestions, k = 1..N
+                A = np.empty((B, N), dtype=int)
+                for b in range(B):
+                    A[b] = np.fromiter((keyd[str(b)][m] for m in ordered), dtype=int, count=N)
+                C = np.cumsum(A, axis=1)
+                ks = np.arange(1, N + 1)
+                # average / percentiles over ALL replicates at each fixed k (no conditioning)
+                Cbar = C.mean(axis=0)
+                Clo = np.percentile(C, 5, axis=0)
+                Chi = np.percentile(C, 95, axis=0)
+                h_max = int(np.floor(Cbar[-1]))
+                if h_max < 1:
+                    continue
+                hs = np.arange(1, h_max + 1)
+                # invert: suggestions needed for h hits = Cbar^{-1}(h); band inverts the envelope
+                k_mean = np.interp(hs, Cbar, ks)
+                k_lo = np.interp(hs, Chi, ks)   # more hits per k -> fewer suggestions
+                k_hi = np.interp(hs, Clo, ks)   # fewer hits per k -> more suggestions
+                ax.fill_between(hs, k_lo, k_hi, color=color, alpha=0.2)
+                ax.plot(hs, k_mean, marker='o', ms=4, color=color, label=label)
+                max_x = max(max_x, h_max)
+            else:
+                # consider at most max_suggestions (random order, so any subset of the pool)
+                muts = df['mutation'].values[:max_suggestions]
+                N = len(muts)
+                # per-resample hit labels; cumulative hits under a random order (one random
+                # permutation per resample) give the distribution of C(k) for the random baseline
+                labels = np.empty((B, N), dtype=int)
+                for b in range(B):
+                    labels[b] = np.fromiter((keyd[str(b)][m] for m in muts), dtype=int, count=N)
+                Hbar = labels.sum(axis=1).mean()
+                if Hbar < 1:
+                    continue
+                rng = np.random.default_rng(0)
+                C = np.empty((B, N), dtype=int)
+                for b in range(B):
+                    C[b] = np.cumsum(labels[b, rng.permutation(N)])
+                ks = np.arange(1, N + 1)
+                Cbar = C.mean(axis=0)                # empirical mean cumulative hits at each k
+                Chi = np.percentile(C, 95, axis=0)   # more hits per k -> fewer suggestions
+                h_max = int(np.floor(Cbar[-1]))
+                hs = np.arange(1, h_max + 1)
+                # invert the empirical curves (fixed-k mean / percentile, then invert -- the same
+                # bias-free construction as the scored models, no conditioning on reaching h hits).
+                # Only the lower bound on suggestions-needed is drawn; the upper side would
+                # dominate the y-scale.
+                k_mean = np.interp(hs, Cbar, ks)
+                k_lo = np.interp(hs, Chi, ks)
+                ax.plot(hs, k_mean, linestyle='--', color=color, label=f'{label} (mean)')
+                ax.plot(hs, k_lo, linestyle='-.', color=color, alpha=0.8, label=f'{label} (lower 5%)')
+                max_x = max(max_x, h_max)
+
+        if max_x > 0:
+            ax.plot([1, max_x], [1, max_x], linestyle=':', color='black', alpha=0.5, label='ideal (y = x)')
+
+        ax.set_title(title, fontsize=fontsize + 2, fontweight='bold')
+        ax.set_xlabel('Number of Rosetta hits', fontsize=fontsize + 4)
+        ax.set_ylabel('Suggestions needed', fontsize=fontsize + 4)
+        ax.tick_params(axis='both', labelsize=fontsize + 2)
+        ax.grid(ls='--')
+
+    handles, labels = axs[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', ncol=5, fontsize=fontsize - 3,
+               bbox_to_anchor=(0.5, 0.0), frameon=True)
+
+    plt.tight_layout()
+    if threshold_info is not None:
+        _key_to_name = {'pre_pos': 'Prefusion', 'post_neg': 'Postfusion'}
+        _any = next(iter(threshold_info.values()))
+        if _any.get('mode') == 'abs':
+            _head = f"hit threshold T = {_any['T']:g} REU (absolute)"
+        else:
+            _head = f"hit threshold T = {_any.get('std_mult', 0):g}*std"
+        _parts = []
+        for _k in ['pre_pos', 'post_neg']:
+            if _k in threshold_info:
+                _ti = threshold_info[_k]
+                _parts.append(f"{_key_to_name.get(_k, _k)} ({_ti['pdbid']}): "
+                              f"std = {_ti['reu_std']:.3f} REU, T = {_ti['T']:.3f} REU")
+        _annot = f"{_head}    |    " + "      ".join(_parts)
+        fig.text(0.5, -0.18, _annot, ha='center', va='top', fontsize=fontsize - 4)
+
+    plt.savefig(f'{antigen}/suggestions_to_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}.png', bbox_inches='tight')
+    plt.savefig(f'{antigen}/suggestions_to_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}.pdf', bbox_inches='tight')
+    plt.close()
+
+    # standalone one-column legend (like the precision-at-k plot)
+    legend_fig, legend_ax = plt.subplots(figsize=(4, len(handles) * 0.35 + 0.3))
+    legend_ax.axis('off')
+    legend_ax.legend(handles, labels, loc='center', ncol=1, fontsize=fontsize - 2, frameon=True)
+    legend_fig.savefig(f'{antigen}/suggestions_to_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}__legend.png', bbox_inches='tight')
+    legend_fig.savefig(f'{antigen}/suggestions_to_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{out_suffix}__legend.pdf', bbox_inches='tight')
+    plt.close(legend_fig)
+
+
+def get_threshold_scores(antigen, agg_stat, normalize_by_num_heavy_atoms, normalize_by_num_heavy_atoms_str,
+                         max_per_site, num_bootstrap_samples, spec, overwrite):
+    """Compute (or load from cache) the binary rosetta_scores_dict and threshold_info for one
+    threshold spec. spec is a dict with 'suffix', 'kind' ('abs' or 'std') and 'value'."""
+    suffix = spec['suffix']
+    filename = f'{antigen}/rosetta_scores_dict__{num_bootstrap_samples}_samples__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{suffix}.json'
+    threshold_filename = f'{antigen}/rosetta_threshold_info__{num_bootstrap_samples}_samples__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}{suffix}.json'
+    kwargs = {'T_abs': spec['value']} if spec['kind'] == 'abs' else {'std_mult': spec['value']}
+
+    if not os.path.exists(filename) or overwrite:
+        scores, tinfo = parse_rosetta_scores(antigen, agg_stat, num_bootstrap_samples, normalize_by_num_heavy_atoms, **kwargs)
+        scores = {key: {str(rep): {mut: int(s) for mut, s in sc.items()} for rep, sc in rd.items()} for key, rd in scores.items()}
+        with open(filename, 'w+') as f:
+            json.dump(scores, f, indent=4)
+        with open(threshold_filename, 'w+') as f:
+            json.dump(tinfo, f, indent=4)
+    else:
+        with open(filename, 'r') as f:
+            scores = json.load(f)
+        tinfo = None
+        if os.path.exists(threshold_filename):
+            with open(threshold_filename, 'r') as f:
+                tinfo = json.load(f)
+    return scores, tinfo
+
+
 if __name__ == '__main__':
 
     ## what to plot
     hit_rates_of_all = True
     hits_vs_mutations = True
+    suggestions_to_hits = True
     heatmaps_stratified_by_sasa = True
     blosum_scores_distributions = False
 
     overwrite = False # whether to re-compute the rosetta hits
     NUM_BOOTSTRAP_SAMPLES = 200
     max_per_site = 3
+
+    # Hit-margin thresholds for the hit rates and combined_fraction_of_hits plots.
+    # Hit requires score > T (stabilizing) / score < -T (destabilizing), T in REU.
+    # 'abs' -> fixed REU value; 'std' -> value * per-structure std of raw Rosetta_REU.
+    # The first (suffix '', T=0) is the original criterion and is reused for the heatmaps.
+    threshold_specs = [
+        {'suffix': '',        'kind': 'abs', 'value': 0.0, 'label': 'T = 0 REU (baseline)'},
+        {'suffix': '__T1REU', 'kind': 'abs', 'value': 1.0, 'label': 'T = 1 REU'},
+        {'suffix': '__T3REU', 'kind': 'abs', 'value': 3.0, 'label': 'T = 3 REU'},
+    ]
 
     for antigen in ['rsv_f', 'denv_e']:
 
@@ -828,7 +1411,7 @@ if __name__ == '__main__':
                 filename = f'{antigen}/rosetta_scores_dict__{NUM_BOOTSTRAP_SAMPLES}_samples__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}.json'
 
                 if not os.path.exists(filename) or overwrite:
-                    rosetta_scores_dict = parse_rosetta_scores(antigen, agg_stat, NUM_BOOTSTRAP_SAMPLES, normalize_by_num_heavy_atoms)
+                    rosetta_scores_dict, _ = parse_rosetta_scores(antigen, agg_stat, NUM_BOOTSTRAP_SAMPLES, normalize_by_num_heavy_atoms)
                     rosetta_scores_dict = {key: {str(rep): {mut: int(score) for mut, score in scores.items()} for rep, scores in replicate_dict.items()} for key, replicate_dict in rosetta_scores_dict.items()}
                     with open(filename, 'w+') as f:
                         json.dump(rosetta_scores_dict, f, indent=4)
@@ -838,384 +1421,43 @@ if __name__ == '__main__':
                 
 
                 if hit_rates_of_all:
-
                     df_struc_info = pd.read_csv(f'{antigen}/{antigen}_structural_info.csv')
 
-                    print()
-                    for selection_key, (csvpath, column, rosetta_key) in selection_key_to_csvpath.items():
-
-                        df = pd.read_csv(csvpath)
-                        df = df[df['mutation'].isin(rosetta_scores_dict[rosetta_key]['all'])]
-                        df['pre_core'] = df['mutation'].apply(lambda mut: is_mut_in_core(df_struc_info, mut, 'pre', antigen))
-
-                        mutations = df['mutation']
-                        mutations_pre_core = df.loc[df['pre_core']]['mutation']
-
-                        ros_hits = sum([rosetta_scores_dict[rosetta_key]['all'][mut] for mut in mutations])
-                        total = len(mutations)
-
-                        ros_hits_pre_core = sum([rosetta_scores_dict[rosetta_key]['all'][mut] for mut in mutations_pre_core])
-                        total_pre_core = len(mutations_pre_core)
-
-                        print(f'{selection_key}:\t{ros_hits} / {total} rosetta hits, {ros_hits_pre_core} / {total_pre_core} rosetta hits in prefusion core')
-
-                        print()
-
-
-                
-                if hits_vs_mutations:
-
-                    from scipy.stats import wilcoxon
-
-                    fontsize = 17
-
-                    fig, axs = plt.subplots(1, 2, figsize=(12, 6))
-
-                    for col, (title, selection_key_hermes, selection_key_proteinmpnn, selection_key_random, selection_key_blosum) in enumerate([
-                        ('Prefusion Core Stabilizing', 'prefusion_core_stab', 'prefusion_core_stab_proteinmpnn', 'prefusion_core_random', 'prefusion_core_blosum'),
-                        ('Stab Pre Destab Post', 'stab_pre_destab_post', 'stab_pre_destab_post_proteinmpnn', 'pre_post_random', 'pre_post_blosum')
-                    ]):
-
-                        ax = axs[col]
-
-                        csvpath_hermes, column_hermes, rosetta_key_hermes = selection_key_to_csvpath[selection_key_hermes]
-                        csvpath_proteinmpnn, column_proteinmpnn, rosetta_key_proteinmpnn = selection_key_to_csvpath[selection_key_proteinmpnn]
-                        csvpath_random, column_random, rosetta_key_random = selection_key_to_csvpath[selection_key_random]
-
-                        df_hermes = pd.read_csv(csvpath_hermes)
-                        df_hermes = df_hermes[df_hermes['mutation'].isin(rosetta_scores_dict[rosetta_key_hermes]['all'])].copy()
-                        df_hermes['rosetta_hit'] = df_hermes['mutation'].map(rosetta_scores_dict[rosetta_key_hermes]['all'])
-                        df_hermes.to_csv(csvpath_hermes.replace('.csv', f'__with_rosetta_{agg_stat}.csv'), index=False)
-
-                        df_proteinmpnn = pd.read_csv(csvpath_proteinmpnn)
-                        df_proteinmpnn = df_proteinmpnn[df_proteinmpnn['mutation'].isin(rosetta_scores_dict[rosetta_key_proteinmpnn]['all'])]
-
-                        df_random = pd.read_csv(csvpath_random)
-                        df_random = df_random[df_random['mutation'].isin(rosetta_scores_dict[rosetta_key_random]['all'])]
-
-                        csvpath_blosum, column_blosum, rosetta_key_blosum = selection_key_to_csvpath[selection_key_blosum]
-                        df_blosum = pd.read_csv(csvpath_blosum)
-                        df_blosum = df_blosum[df_blosum['mutation'].isin(rosetta_scores_dict[rosetta_key_blosum]['all'])]
-
-                        cutoffs = np.sort(df_hermes[column_hermes].unique())
-                        K = len(cutoffs)
-
-                        # =========================
-                        # HERMES: shape (NUM_BOOTSTRAP_SAMPLES, K)
-                        # =========================
-                        hermes_curves = np.zeros((NUM_BOOTSTRAP_SAMPLES, K))
-                        hermes_all    = np.zeros(K)
-                        n_per_cutoff  = np.zeros(K, dtype=int)
-
-                        for k, cutoff in enumerate(cutoffs):
-                            muts_H = df_hermes.loc[df_hermes[column_hermes] >= cutoff, 'mutation'].values
-                            n_H = len(muts_H)
-                            n_per_cutoff[k] = n_H
-                            if n_H == 0:
-                                continue
-
-                            hermes_all[k] = np.mean([
-                                rosetta_scores_dict[rosetta_key_hermes]['all'][m] for m in muts_H
-                            ])
-
-                            for b in range(NUM_BOOTSTRAP_SAMPLES):
-                                hermes_curves[b, k] = np.mean([
-                                    rosetta_scores_dict[rosetta_key_hermes][str(b)][m] for m in muts_H
-                                ])
-
-                        hermes_mean = hermes_curves.mean(axis=0)
-                        hermes_p05  = np.percentile(hermes_curves, 5, axis=0)
-                        hermes_p95  = np.percentile(hermes_curves, 95, axis=0)
-
-                        
-
-                        # =========================
-                        # RANDOM: shape (NUM_BOOTSTRAP_SAMPLES, K)
-                        # One random draw per bootstrap, size matched to HERMES at each cutoff.
-                        # =========================
-                        all_random_muts = df_random['mutation'].values
-                        random_curves = np.zeros((NUM_BOOTSTRAP_SAMPLES, K))
-
-                        rng = np.random.default_rng(seed=0)
-
-                        for k in range(K):
-                            n_k = n_per_cutoff[k]
-                            if n_k == 0:
-                                continue
-
-                            for b in range(NUM_BOOTSTRAP_SAMPLES):
-                                # ## OPTION A (cleanest pairing): one random draw per bootstrap.
-                                # muts_R = rng.choice(all_random_muts, size=n_k, replace=False)
-                                # random_curves[b, k] = np.mean([
-                                #     rosetta_scores_dict[rosetta_key_random][str(b)][m] for m in muts_R
-                                # ])
-
-                                # OPTION B (lower-variance random baseline): average over S draws.
-                                S = 20
-                                fracs = []
-                                for _ in range(S):
-                                    muts_R = rng.choice(all_random_muts, size=n_k, replace=False)
-                                    fracs.append(np.mean([
-                                        rosetta_scores_dict[rosetta_key_random][str(b)][m] for m in muts_R
-                                    ]))
-                                random_curves[b, k] = np.mean(fracs)
-
-                        random_mean = random_curves.mean(axis=0)
-                        random_p05  = np.percentile(random_curves, 5, axis=0)
-                        random_p95  = np.percentile(random_curves, 95, axis=0)
-
-
-                        # =========================
-                        # BLOSUM TOP-K: shape (NUM_BOOTSTRAP_SAMPLES, K)
-                        # Analogous to HERMES: for each cutoff, take the top n_k blosum
-                        # mutations sorted by column_blosum descending; bootstrap only the
-                        # rosetta scores, not the mutation set.
-                        # =========================
-                        df_blosum_sorted = df_blosum.sort_values(column_blosum, ascending=False)
-                        blosum_topk_curves = np.zeros((NUM_BOOTSTRAP_SAMPLES, K))
-                        blosum_topk_all    = np.zeros(K)
-                        blosum_topk_marginal_scores = np.full(K, np.nan)
-
-                        for k in range(K):
-                            n_k = n_per_cutoff[k]
-                            if n_k == 0:
-                                continue
-
-                            muts_BK = df_blosum_sorted.head(n_k)['mutation'].values
-                            blosum_topk_marginal_scores[k] = df_blosum_sorted.iloc[n_k - 1][column_blosum]
-
-                            blosum_topk_all[k] = np.mean([
-                                rosetta_scores_dict[rosetta_key_blosum]['all'][m] for m in muts_BK
-                            ])
-
-                            for b in range(NUM_BOOTSTRAP_SAMPLES):
-                                blosum_topk_curves[b, k] = np.mean([
-                                    rosetta_scores_dict[rosetta_key_blosum][str(b)][m] for m in muts_BK
-                                ])
-
-                        blosum_topk_mean = blosum_topk_curves.mean(axis=0)
-                        blosum_topk_p05  = np.percentile(blosum_topk_curves, 5, axis=0)
-                        blosum_topk_p95  = np.percentile(blosum_topk_curves, 95, axis=0)
-
-                        # =========================
-                        # PROTEINMPNN TOP-K: shape (NUM_BOOTSTRAP_SAMPLES, K)
-                        # Analogous to BLOSUM TOP-K: for each cutoff, take the top n_k
-                        # ProteinMPNN mutations sorted by column_proteinmpnn descending;
-                        # bootstrap only the rosetta scores, not the mutation set.
-                        # =========================
-                        df_proteinmpnn_sorted = df_proteinmpnn.sort_values(column_proteinmpnn, ascending=False)
-                        proteinmpnn_topk_curves = np.zeros((NUM_BOOTSTRAP_SAMPLES, K))
-                        proteinmpnn_topk_all    = np.zeros(K)
-
-                        for k in range(K):
-                            n_k = n_per_cutoff[k]
-                            if n_k == 0:
-                                continue
-
-                            muts_PK = df_proteinmpnn_sorted.head(n_k)['mutation'].values
-
-                            proteinmpnn_topk_all[k] = np.mean([
-                                rosetta_scores_dict[rosetta_key_proteinmpnn]['all'][m] for m in muts_PK
-                            ])
-
-                            for b in range(NUM_BOOTSTRAP_SAMPLES):
-                                proteinmpnn_topk_curves[b, k] = np.mean([
-                                    rosetta_scores_dict[rosetta_key_proteinmpnn][str(b)][m] for m in muts_PK
-                                ])
-
-                        proteinmpnn_topk_mean = proteinmpnn_topk_curves.mean(axis=0)
-                        proteinmpnn_topk_p05  = np.percentile(proteinmpnn_topk_curves, 5, axis=0)
-                        proteinmpnn_topk_p95  = np.percentile(proteinmpnn_topk_curves, 95, axis=0)
-
-                        # =========================
-                        # PAIRED TESTS (pairing on bootstrap index b)
-                        # =========================
-                        H_summary  = hermes_curves.mean(axis=1)
-                        R_summary  = random_curves.mean(axis=1)
-                        # B_summary  = blosum_curves.mean(axis=1)
-                        BK_summary  = blosum_topk_curves.mean(axis=1)
-                        PK_summary  = proteinmpnn_topk_curves.mean(axis=1)
-
-                        _, p_value_vs_random           = wilcoxon(H_summary, R_summary,   alternative='greater')
-                        # _, p_value_vs_blosum           = wilcoxon(H_summary, B_summary,   alternative='greater')
-                        _, p_value_vs_blosum_topk      = wilcoxon(H_summary, BK_summary,  alternative='greater')
-                        _, p_value_vs_proteinmpnn_topk = wilcoxon(H_summary, PK_summary,  alternative='greater')
-
-                        # Bonferroni correction within panel (3 comparisons per panel)
-                        p_adj_vs_random           = min(p_value_vs_random * 3, 1.0)
-                        p_adj_vs_blosum_topk      = min(p_value_vs_blosum_topk * 3, 1.0)
-                        p_adj_vs_proteinmpnn_topk = min(p_value_vs_proteinmpnn_topk * 3, 1.0)
-
-                        med_diff_vs_random           = np.median(H_summary - R_summary)
-                        # med_diff_vs_blosum           = np.median(H_summary - B_summary)
-                        med_diff_vs_blosum_topk      = np.median(H_summary - BK_summary)
-                        med_diff_vs_proteinmpnn_topk = np.median(H_summary - PK_summary)
-
-                        # =========================
-                        # PLOT
-                        # =========================
-                        # x-axis: number of mutations at each cutoff. Using the same x for both
-                        # curves (instead of one ascending and one descending as before) so
-                        # pointwise comparisons are visually meaningful.
-                        x_vals = n_per_cutoff
-
-                        # sort by x for a clean line plot
-                        order = np.argsort(x_vals)
-                        xv = x_vals[order]
-
-                        ax.plot(xv, hermes_mean[order], marker='o', color='tab:red', label='HERMES-amortized')
-                        ax.fill_between(xv, hermes_p05[order], hermes_p95[order],
-                                        color='tab:red', alpha=0.2) #, label='HERMES top-suggested (bootstrap 5-95%)')
-                        # ax.plot(xv, hermes_all[order], marker='*', color='red', label='HERMES-amortized (all values)')
-
-                        # ax.plot(xv, blosum_mean[order], marker='o', color='tab:green',
-                        #         label='BLOSUM random (bootstrap mean)')
-                        # ax.fill_between(xv, blosum_p05[order], blosum_p95[order],
-                        #                 color='tab:green', alpha=0.2,
-                        #                 label='BLOSUM random (bootstrap 5-95%)')
-
-                        ax.plot(xv, proteinmpnn_topk_mean[order], marker='o', color='tab:gray',
-                                label='ProteinMPNN')
-                        ax.fill_between(xv, proteinmpnn_topk_p05[order], proteinmpnn_topk_p95[order],
-                                        color='tab:gray', alpha=0.2)
-
-                        ax.plot(xv, blosum_topk_mean[order], marker='o', color='tab:pink',
-                                label='BLOSUM62')
-                        ax.fill_between(xv, blosum_topk_p05[order], blosum_topk_p95[order],
-                                        color='tab:pink', alpha=0.2) #, label='BLOSUM62 (bootstrap 5-95%)')
-                        # ax.plot(xv, blosum_topk_all[order], marker='*', color='pink',
-                        #         label='BLOSUM62 (all values)')
-
-                        ax.plot(xv, random_mean[order], marker='o', color='tab:blue', label='Random')
-                        ax.fill_between(xv, random_p05[order], random_p95[order],
-                                        color='tab:blue', alpha=0.2) #, label='Random (bootstrap 5-95%)')
-
-                        ax.set_ylim(-0.08, 1.1)
-
-                        # =========================
-                        # ANNOTATE
-                        # =========================
-                        def sig_hash(p):
-                            # if p < 1e-3: return '###'
-                            # elif p < 1e-2: return '##'
-                            # elif p < 0.05: return '#'
-                            if p < 0.05: return '#'
-                            return 'ns'
-
-                        def sig_star(p):
-                            # if p < 1e-3: return '***'
-                            # elif p < 1e-2: return '**'
-                            # elif p < 0.05: return '*'
-                            if p < 0.05: return '*'
-                            return 'ns'
-                        
-                        def sig_dollar(p):
-                            # if p < 1e-3: return '$$$'
-                            # elif p < 1e-2: return '$$'
-                            # elif p < 0.05: return '$'
-                            if p < 0.05: return '$'
-                            return 'ns'
-
-                        ax.set_title(title, fontsize=fontsize + 2, fontweight="bold")
-
-                        # Significance symbols placed just above the rightmost HERMES point
-                        x_annot = xv[-1]
-                        y_right = hermes_mean[order[-1]]
-                        ax.text(x_annot, y_right + 0.16, sig_dollar(p_adj_vs_proteinmpnn_topk),
-                                fontsize=fontsize, ha='right', va='bottom', color='black',
-                                family='monospace')
-                        ax.text(x_annot, y_right + 0.09, sig_hash(p_adj_vs_blosum_topk),
-                                fontsize=fontsize, ha='right', va='bottom', color='black',
-                                family='monospace')
-                        ax.text(x_annot, y_right + 0.02, sig_star(p_adj_vs_random),
-                                fontsize=fontsize+2, ha='right', va='bottom', color='black',
-                                family='monospace')
-
-                        if col == 0:
-                            ax.plot([], [], marker='', linestyle='none',
-                                    label='p-val < 0.05\nvs. ProteinMPNN',
-                                    color='tab:orange')
-                            ax.plot([], [], marker='', linestyle='none',
-                                    label='p-val < 0.05\nvs. BLOSUM62')
-                            ax.plot([], [], marker='', linestyle='none',
-                                    label='p-val < 0.05\nvs. Random')
-
-                        ax.set_ylim(0, 1.1)
-                        ax.set_xlabel('Cumulative top-ranked mutations', fontsize=fontsize+4)
-                        ax.set_ylabel('Fraction of Rosetta Hits', fontsize=fontsize+4)
-                        ax.tick_params(axis='both', labelsize=fontsize+2)
-                        ax.grid(ls='--')
-                    
-                    label_to_sig = {
-                        'p-val < 0.05\nvs. ProteinMPNN': '$',
-                        'p-val < 0.05\nvs. BLOSUM62': '#',
-                        'p-val < 0.05\nvs. Random': '*',
-                    }
-
-                    handles, labels = axs[0].get_legend_handles_labels()
-                    model_hl = [(h, l) for h, l in zip(handles, labels) if l not in label_to_sig]
-                    sig_hl   = [(h, l) for h, l in zip(handles, labels) if l in label_to_sig]
-
-                    fig.legend(
-                        [h for h, l in model_hl], [l for h, l in model_hl],
-                        loc='upper center',
-                        ncol=4,
-                        fontsize=fontsize - 2,
-                        bbox_to_anchor=(0.5, 0.0),
-                        frameon=True,
-                        title_fontsize=fontsize - 1,
+                for spec in threshold_specs:
+
+                    scores_variant, variant_threshold_info = get_threshold_scores(
+                        antigen, agg_stat, normalize_by_num_heavy_atoms, normalize_by_num_heavy_atoms_str,
+                        max_per_site, NUM_BOOTSTRAP_SAMPLES, spec, overwrite,
                     )
-                    sig_handler_map = {label_to_sig[l]: TextHandler(label_to_sig[l]) for h, l in sig_hl}
-                    fig.legend(
-                        [label_to_sig[l] for h, l in sig_hl], [l for h, l in sig_hl],
-                        handler_map=sig_handler_map,
-                        loc='upper center',
-                        ncol=3,
-                        fontsize=fontsize - 2,
-                        bbox_to_anchor=(0.5, -0.08),
-                        frameon=True,
-                        title_fontsize=fontsize - 1,
-                    )
+                    out_suffix = spec['suffix']
 
-                    plt.tight_layout()
-                    plt.savefig(
-                        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}.png',
-                        bbox_inches='tight'
-                    )
-                    plt.savefig(
-                        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}.pdf',
-                        bbox_inches='tight'
-                    )
-                    plt.close()
+                    if hit_rates_of_all:
+                        print(f"\n===== hit rates ({spec['label']}) =====", flush=True)
+                        for selection_key, (csvpath, column, rosetta_key) in selection_key_to_csvpath.items():
+                            df = pd.read_csv(csvpath)
+                            df = df[df['mutation'].isin(scores_variant[rosetta_key]['all'])]
+                            df['pre_core'] = df['mutation'].apply(lambda mut: is_mut_in_core(df_struc_info, mut, 'pre', antigen))
+                            mutations = df['mutation']
+                            mutations_pre_core = df.loc[df['pre_core']]['mutation']
+                            ros_hits = sum([scores_variant[rosetta_key]['all'][mut] for mut in mutations])
+                            total = len(mutations)
+                            ros_hits_pre_core = sum([scores_variant[rosetta_key]['all'][mut] for mut in mutations_pre_core])
+                            total_pre_core = len(mutations_pre_core)
+                            print(f'{selection_key}:\t{ros_hits} / {total} rosetta hits, {ros_hits_pre_core} / {total_pre_core} rosetta hits in prefusion core')
 
-                    all_hl = model_hl + sig_hl
+                    if hits_vs_mutations:
+                        make_combined_fraction_of_hits_plot(
+                            scores_variant, selection_key_to_csvpath, antigen,
+                            max_per_site, agg_stat, normalize_by_num_heavy_atoms_str,
+                            NUM_BOOTSTRAP_SAMPLES, out_suffix=out_suffix, threshold_info=variant_threshold_info,
+                        )
 
-
-
-                    legend_handles = [h for h, l in model_hl] + [label_to_sig[l] for h, l in sig_hl]
-                    legend_labels  = [l for h, l in model_hl] + [l for h, l in sig_hl]
-
-                    handler_map    = sig_handler_map
-
-                    legend_fig, legend_ax = plt.subplots(figsize=(4, len(all_hl) * 0.35 + 0.3))
-                    legend_ax.axis('off')
-                    legend_ax.legend(
-                        legend_handles, legend_labels,
-                        handler_map=handler_map,
-                        loc='center',
-                        ncol=1,
-                        fontsize=fontsize - 2,
-                        frameon=True,
-                    )
-                    legend_fig.savefig(
-                        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}__legend.png',
-                        bbox_inches='tight'
-                    )
-                    legend_fig.savefig(
-                        f'{antigen}/combined_fraction_of_hits__{max_per_site}__{agg_stat}{normalize_by_num_heavy_atoms_str}__legend.pdf',
-                        bbox_inches='tight'
-                    )
-                    plt.close(legend_fig)
+                    if suggestions_to_hits:
+                        make_suggestions_to_hits_plot(
+                            scores_variant, selection_key_to_csvpath, antigen,
+                            max_per_site, agg_stat, normalize_by_num_heavy_atoms_str,
+                            NUM_BOOTSTRAP_SAMPLES, out_suffix=out_suffix, threshold_info=variant_threshold_info,
+                        )
 
 
                 if heatmaps_stratified_by_sasa:
