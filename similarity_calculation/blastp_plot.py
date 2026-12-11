@@ -21,6 +21,19 @@ SCATTER_REGIONS = [
 ]
 
 
+def _read_hits(path):
+    """Read a BLAST hits table, clipping similarity at 100%.
+
+    `seq_id_modeq` is pident * (length / qlen), which for identical matches can
+    land a few 1e-4 above 100 through floating-point rounding. Left unclipped,
+    those rows fall outside the top similarity block (`>= 80 & <= 100`) and are
+    dropped from the annotated counts entirely.
+    """
+    df = pd.read_csv(path)
+    df['seq_id_modeq'] = df['seq_id_modeq'].clip(upper=100.0)
+    return df
+
+
 def get_num_mutations(query, pdbids):
 
     if query == 't2837':
@@ -60,7 +73,7 @@ if __name__ == '__main__':
         for col, db in enumerate(db_list):
             ax = axs[row, col]
 
-            df = pd.read_csv(f'{query}_on_{db}__highest_sim_hits.csv')
+            df = _read_hits(f'{query}_on_{db}__highest_sim_hits.csv')
 
             ax.hist(df['seq_id_modeq'].values, alpha=0.5, color='blue')
 
@@ -88,7 +101,7 @@ if __name__ == '__main__':
             ax.tick_params(axis='both', labelsize=fontsize - 2)
 
             # Re-read to get counts per block
-            df = pd.read_csv(f'{query}_on_{db}__highest_sim_hits.csv')
+            df = _read_hits(f'{query}_on_{db}__highest_sim_hits.csv')
 
             for i in range(len(SIM_BOUNDARIES) - 1):
                 lo, hi = SIM_BOUNDARIES[i], SIM_BOUNDARIES[i + 1]
@@ -110,8 +123,8 @@ if __name__ == '__main__':
         # --- casp12 vs proteinmpnn scatter panel ----------------------------
         ax_sc = axs_sc[row]
 
-        df_c = pd.read_csv(f'{query}_on_casp12__highest_sim_hits.csv')[['qseqid', 'seq_id_modeq']].rename(columns={'seq_id_modeq': 'sim_casp12'})
-        df_p = pd.read_csv(f'{query}_on_proteinmpnn__highest_sim_hits.csv')[['qseqid', 'seq_id_modeq']].rename(columns={'seq_id_modeq': 'sim_proteinmpnn'})
+        df_c = _read_hits(f'{query}_on_casp12__highest_sim_hits.csv')[['qseqid', 'seq_id_modeq']].rename(columns={'seq_id_modeq': 'sim_casp12'})
+        df_p = _read_hits(f'{query}_on_proteinmpnn__highest_sim_hits.csv')[['qseqid', 'seq_id_modeq']].rename(columns={'seq_id_modeq': 'sim_proteinmpnn'})
         df_sc = pd.merge(df_c, df_p, on='qseqid')
 
         # colour each point by its region
